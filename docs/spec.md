@@ -1,6 +1,6 @@
 # Spec: the Accountable MVP
 
-Source: `docs/intent.md`. Mockups of the main screens: https://claude.ai/artifact/PxQCC2fxn2KGZmMYoGCBYs (private to the owner until shared). Technology: `docs/TECH_STACK.md`. Look and feel: the `brand` skill.
+Source: `docs/intent.md`. Mockups: `docs/mockups/c-working-day.html` is the chosen design for the dashboard and pipeline. The other screens are at https://claude.ai/artifact/PxQCC2fxn2KGZmMYoGCBYs (private to the owner until shared), where the dashboard and pipeline show an earlier design. Technology: `docs/TECH_STACK.md`. Look and feel: the `brand` skill.
 
 ## Concerns
 
@@ -73,7 +73,7 @@ Numbers like R3.2 are used in the test plan at the end. "Shall" means the build 
 - R6.1 A board with one column per stage, in order: New, Qualified, Proposal, Negotiation, Won, Lost.
 - R6.2 A card shows the deal name, organization, value, close date and probability, and the Late badge when late. Clicking a card opens the deal's page.
 - R6.3 Dragging a card to any position in another column changes its stage (R5.3, R5.4). Dragging within a column changes its place. The position is saved and survives a refresh.
-- R6.4 Each column header shows its deal count, total value and expected revenue. A summary strip above the board shows the total value and expected revenue of open deals only. Both update the moment a card is dropped, before the server answers.
+- R6.4 Each column header shows its deal count, total value and expected revenue. A summary panel above the board covers open deals only: their total value, expected revenue and count, and each open stage's share of the total value. All of these update the moment a card is dropped, before the server answers.
 - R6.5 Each column has an add button that opens the deal form with that stage already chosen. The new deal goes to the bottom of the column, or to the top in Won and Lost (R6.8).
 - R6.6 If saving a move fails, the card goes back to where it was and an error message appears.
 - R6.7 Dragging works with the keyboard as well as the mouse.
@@ -89,11 +89,11 @@ Numbers like R3.2 are used in the test plan at the end. "Shall" means the build 
 
 ### R8 Dashboard
 
-- R8.1 Four figure tiles: revenue won this month, open pipeline value, expected revenue of the open pipeline, and late deals plus overdue follow-ups (two numbers).
+- R8.1 Four figures: revenue won this month, open pipeline value, expected revenue of the open pipeline, and late deals plus overdue follow-ups (two numbers).
 - R8.2 A line chart of revenue won per month for the last 12 months, including the current month. A deal counts in the month of its close date.
 - R8.3 A bar chart of the number of deals won per month, for the same 12 months.
-- R8.4 A funnel of the open pipeline: for each of New, Qualified, Proposal, Negotiation and Won, the total value of deals at that stage or a later stage up to Won. Lost deals are left out, and a short note under the chart says so. Next to it, a table of each open stage's deal count, value and expected revenue.
-- R8.5 A follow-ups panel: every follow-up not marked done, overdue ones first (oldest first, in Raspberry), then upcoming ones by date. Each row has a checkbox to mark it done and a link to its contact or deal.
+- R8.4 A funnel of the open pipeline: for each of New, Qualified, Proposal, Negotiation and Won, the total value of deals at that stage or a later stage up to Won. Lost deals are left out, and a short note under the chart says so. With it, a table of each open stage's deal count, value and expected revenue.
+- R8.5 A follow-ups panel: every follow-up not marked done, overdue ones first (oldest first, in Raspberry), then upcoming ones by date, grouped as this week (from today to Sunday), next week (Monday to Sunday) and later. Each row has a checkbox to mark it done and a link to its contact or deal.
 - R8.6 A recent activity panel: the 10 newest entries across everything, including stage moves, each linking to its record.
 - R8.7 Figures update after any change made elsewhere in the app, without a manual refresh of the page.
 
@@ -242,7 +242,7 @@ All paths start with `/api` and return JSON. List endpoints return every record,
 | `GET /dashboard` | Every figure, chart series, follow-up and recent entry for the dashboard |
 | `GET /health` | For the test runner to know the app is up |
 
-`GET /dashboard` returns: tile figures, `revenue_by_month` and `deals_won_by_month` (12 entries each, zero-filled), `funnel` (stage, value, deal count, expected revenue), `follow_ups` (not done, sorted as in R8.5, each with its overdue flag), and `recent_activity` (10 entries).
+`GET /dashboard` returns: the four figures, `revenue_by_month` and `deals_won_by_month` (12 entries each, zero-filled), `funnel` (stage, value, deal count, expected revenue), `follow_ups` (not done, sorted as in R8.5, each with its overdue flag), and `recent_activity` (10 entries).
 
 ### 3.5 Frontend behavior
 
@@ -258,7 +258,12 @@ All paths start with `/api` and return JSON. List endpoints return every record,
 
 **Layout.** A fixed sidebar of 232 px on the page background `#F0F4F5`, with the Accountable name at the top and the five sections below. The active section has a filled Sea Green pill with Midnight text. The content area has a page title and the page's main action (such as "Add deal") on one line, then the content in white rounded panels with no outline. There is no border on one edge of any panel and no line across the top of the page. Rows in tables are separated by spacing and a light hover tint, not by lines.
 
-**Dashboard.** Top row: four tiles. Second row: the revenue line chart (wider) and the deals-won bar chart. Third row: the funnel with its stage table, and beside it the follow-ups panel. Last row: recent activity. The funnel uses the stage colors, widest at the top. Charts have tooltips that show the full figure with currency, light gridlines, no chart border, and a clear message when there is nothing to plot. The line is Sea Green with a soft filled area under it, which is the one gradient on the page. Bars are Cerulean. Late and overdue items use Raspberry.
+**Dashboard.** Design C, "Working day" (`docs/mockups/c-working-day.html`). It puts what needs doing next first. Two columns: the left one is 440 px, and the right one takes the rest.
+
+- Left: the follow-ups panel, then recent activity.
+- Right: one panel with the four figures in a two by two grid, the revenue line chart, the deals-won bar chart, and the funnel with its stage table under it.
+
+Follow-ups are grouped under Overdue, This week, Next week and Later, each with its count, and a group with nothing in it is left out. The Overdue group sits on a pale Raspberry fill, and its rows say how late they are, such as "8 days overdue". Other rows give the date, or "Today" or "Tomorrow". The funnel is a horizontal bar for each stage in its stage color, longest at the top, with the value beside it. Charts have tooltips that show the full figure with currency, light gridlines, no chart border, and a clear message when there is nothing to plot. The line is Sea Green with a soft filled area under it, which is the one gradient on the page. Bars are Cerulean, with the count above each. Late and overdue items use Raspberry.
 
 **Organizations, Contacts, Deals.** The title row, then a panel holding the search box (and the status filter on Contacts) above the table. Stage and status show as colored badges. Late shows as a Raspberry badge next to the stage.
 
@@ -266,15 +271,15 @@ All paths start with `/api` and return JSON. List endpoints return every record,
 
 **Import.** A wide dialog with three steps: choose the file (with the template link and column list), check the preview, and see the result. The preview has count tiles for added, updated, unchanged and skipped, then the rows, with errors first. The button states what it will do, such as "Import 42 contacts", and is disabled when no row can be imported.
 
-**Pipeline.** A summary strip at the top (open value, expected revenue, open deal count), then the six columns on a slightly darker panel track so cards stand out. Each column header has the stage name with its color dot, count, total value, expected revenue and an add button. Cards lift slightly and show a shadow while dragged, and a drop slot is shown in the target column. The Won and Lost columns show their own totals but are not counted in the open totals in the strip.
+**Pipeline.** Design C again. A summary panel at the top has the open value, expected revenue and open deal count, and under them a bar split by each open stage's share of the open value, labeled with the stage and its percentage. Below it are the six columns, as white panels holding cards in the page color. Each column header has the stage name as a colored badge, count, total value, expected revenue and an add button. Each card has a thin bar in the stage color, filled to the deal's probability, with the percentage written below it. Cards lift slightly and show a shadow while dragged, and a drop slot is shown in the target column. The Won and Lost columns show their own totals but are not counted in the summary panel.
 
-**Empty states.** Each list shows the section name, one sentence on what it's for, and an add button. The dashboard with no data shows zero in the tiles, an empty-state message in each chart, and "Nothing due" in the follow-ups panel. The pipeline shows six empty columns with their add buttons.
+**Empty states.** Each list shows the section name, one sentence on what it's for, and an add button. The dashboard with no data shows zero for each figure, an empty-state message in each chart, and "Nothing due" in the follow-ups panel. The pipeline shows six empty columns with their add buttons, and the summary panel shows zeros and no share bar.
 
 ### 3.7 Visual design (brand)
 
 **Type.** Instrument Sans for headings, body and labels. JetBrains Mono for figures in tables, cards and tiles, and for identifiers. Instrument Serif for a single accent line: the tagline under the app name in the sidebar ("Sales, in one place"). Tabular figures everywhere numbers line up in a column.
 
-**Sizes.** Page title 24 px semibold. Panel title 16 px semibold. Body 14 px. Table text 14 px. Small labels 12 px, never smaller. Tile figures 28 px in JetBrains Mono.
+**Sizes.** Page title 24 px semibold. Panel title 16 px semibold. Body 14 px. Table text 14 px. Small labels 12 px, never smaller. Dashboard figures 28 px in JetBrains Mono.
 
 **Color tokens.**
 
@@ -298,7 +303,7 @@ All paths start with `/api` and return JSON. List endpoints return every record,
 
 The "about" values are starting points, to be adjusted until each reaches at least 4.5:1 on white.
 
-**Buttons.** Primary: Sea Green fill, Midnight text. Secondary: white fill, Midnight text, soft shadow. Destructive: `raspberry-text` fill, white text. Panels, cards and inputs have 12 px rounded corners and no outline. Inputs sit on a slightly tinted fill with a visible focus ring in Cerulean.
+**Buttons.** Primary: Sea Green fill, Midnight text. Secondary: white fill, Midnight text, soft shadow. Destructive: `raspberry-text` fill, white text. Panels have 16 px rounded corners, cards and inputs 12 px, and none has an outline. Inputs sit on a slightly tinted fill with a visible focus ring in Cerulean.
 
 **Stage badges.** Pill with the stage color fill and the brand's text color for that fill: Midnight on Sea Green, Marigold and Coral. White on Midnight, on `cerulean-text` for Negotiation, and on `raspberry-text` for Late and Overdue. Badges use 13 px semibold in sentence case. Lost uses `lost-pale` with Midnight text.
 
@@ -350,18 +355,18 @@ Written in `seed.py` with dates set relative to the date the data is created (or
 
 **Backend (pytest)**, against a temporary database: every endpoint's success and error cases, the probability rules (R5.2, R5.3), close date on Won and Lost (R5.4), position renumbering after moves within and across columns, deals reaching Won or Lost going to the top, cascade and unlink rules with their counts, the stage-change entries (written for moves between stages, not for moves within a column), the dashboard figures against known data (including a deal won on the last day of a month, and a late deal on the day before and the day of its close date), seed and clear behavior, the "stays empty after restart" rule, backups (made before erasing, complete, restorable, and nothing erased if one fails), the combined organization timeline, and the import: each matching rule, blank cells, repeated names, bad rows skipped while good ones are saved, created organizations, rounding, every accepted date format and a day-first date being refused, file encodings, and a changed fingerprint.
 
-**Frontend (Vitest)**: money and date formatting, late and expected-revenue functions, the pipeline's optimistic move and rollback, table search and sort including empty values, the contact status filter.
+**Frontend (Vitest)**: money and date formatting, late and expected-revenue functions, the pipeline's optimistic move and rollback, each stage's share of the open value, follow-up grouping by week, table search and sort including empty values, the contact status filter.
 
 **End to end (Playwright with Chrome)**, one test file per section, each also failing on any console error or failed request:
 
 | Criterion | Checked by |
 | --- | --- |
-| 1: start and land on the dashboard with data | Open `/`, see tiles, both charts, funnel, follow-ups and recent activity filled |
+| 1: start and land on the dashboard with data | Open `/`, see the four figures, both charts, funnel, follow-ups and recent activity filled |
 | 2: add, search, sort, edit, delete, persist | For each of the three tables: add a record, search for it, sort by two columns, edit it, reload and check it stays, delete it and read the confirmation counts. Restart the servers once and check the data again. Run reset and clear and check both results on every screen, then restore a backup by the documented steps |
 | 3: status filter, linked records | Filter contacts by each status. Open an organization, contact and deal page, follow the links, and check the organization's combined timeline |
 | 4: drag and drop | Drag a card to another column, check stage, probability and totals change at once, reload and check. Drag within a column to the top and to the bottom, reload, check the order. Add a deal from a column. Check a late deal's badge in the table and on its card |
 | 5: activities and follow-ups | Log a call with a follow-up on a contact and a deal, check the timeline order, move a deal's stage and check the entry, mark the follow-up done and check the dashboard |
-| 6: dashboard matches the data | Compute the expected figures from the API's lists in the test and compare them with the tiles. Mark a deal won and check the revenue tile, line and bar change |
+| 6: dashboard matches the data | Compute the expected figures from the API's lists in the test and compare them with the dashboard. Mark a deal won and check the revenue figure, line and bar change |
 | 10: import | For each of the three templates: download it, fill it in with new, matching and faulty rows, check the preview, import, and check the records match the preview and blank cells changed nothing. Download the skipped rows, fix them and import again |
 | 7, 9: look and feel, speed | Full-page screenshots of every screen at 1440 by 900 and 1280 by 720, saved for review. A check that a list screen is interactive within one second with 500 seeded records |
 | 8: end-to-end use by a person | The Playwright tests are the repeatable part. Before calling the MVP done, I also drive it in Chrome by hand, go through every section and action in the intent, look at each screen, and watch the console |

@@ -2,7 +2,7 @@
 
 How we build what `docs/spec.md` describes. Numbers like R5.3 are requirements in the spec, and "criterion 4" is a success criterion in `docs/intent.md`. No code is written yet.
 
-**One decision is needed before phase 5:** which design in `docs/mockups/` to build. The spec describes A (At a glance). B (Big picture) and C (Working day) have the same content in a different arrangement, so choosing one means updating section 3.6 of the spec, not the rest of this plan.
+**The dashboard and pipeline follow design C, "Working day"** (`docs/mockups/c-working-day.html`), described in section 3.6 of the spec. Designs A and B stay in `docs/mockups/` for reference only.
 
 ## Files that change
 
@@ -17,7 +17,6 @@ Everything in `backend/`, `frontend/` and `e2e/` is new.
 | `playwright.config.ts` | New. Installed Chrome, ports 8001 and 5174, a temporary database and a fixed date |
 | `.gitignore` | Add `data/` |
 | `docs/TECH_STACK.md` | Add python-multipart and the small libraries named under Risks |
-| `docs/spec.md` | Section 3.6, if design B or C is chosen |
 | `docs/STATUS.md` | Updated after each phase. At the end: setup, running, testing, reset, clear and restoring a backup |
 | `README.md` | Not changed |
 
@@ -32,7 +31,7 @@ Everything in `backend/`, `frontend/` and `e2e/` is new.
 | `repositories/` | `organizations.py`, `contacts.py`, `deals.py`, `activities.py`, `app_state.py`. All database access |
 | `services/organizations.py`, `contacts.py`, `activities.py` | Create, edit, delete, delete counts and timelines |
 | `services/deals.py` | Stage changes, probability, close dates, positions and moves |
-| `services/dashboard.py` | Tiles, monthly series, funnel, follow-ups and recent activity |
+| `services/dashboard.py` | The four figures, monthly series, funnel, follow-ups and recent activity |
 | `services/importing.py` | Reading a CSV, planning each row, the fingerprint and saving |
 | `routers/` | `organizations.py`, `contacts.py`, `deals.py`, `activities.py`, `dashboard.py`, `imports.py` |
 | `backup.py` | Dated copies of the database |
@@ -48,12 +47,12 @@ Tests go in `backend/tests/`, listed under Proof.
 | `src/main.tsx`, `src/App.tsx` | Fonts, query client, routes and the not-found page |
 | `src/styles/tokens.css` | Brand colors, type and radii from section 3.7 |
 | `src/api/` | A typed client, with one file per resource |
-| `src/lib/` | `money.ts`, `dates.ts`, `stages.ts`, `deals.ts` (late and expected revenue), `board.ts` (moving a card and column totals) |
+| `src/lib/` | `money.ts`, `dates.ts`, `stages.ts`, `deals.ts` (late and expected revenue), `board.ts` (moving a card, column totals and each stage's share), `followUps.ts` (grouping by week) |
 | `src/components/` | `Layout`, `DataTable`, `Dialog`, `ConfirmDelete`, `RecordPicker`, `Timeline`, `Money`, `Badge`, `EmptyState`, `ErrorMessage` |
 | `src/features/organizations/`, `contacts/`, `deals/` | The list, record page and form for each |
 | `src/features/activities/` | The log and edit form |
-| `src/features/pipeline/` | Board, column, card and summary strip |
-| `src/features/dashboard/` | Tiles, line chart, bar chart, funnel, follow-ups and recent activity |
+| `src/features/pipeline/` | Board, column, card with its probability bar, and the summary panel with its share bar |
+| `src/features/dashboard/` | Grouped follow-ups, recent activity, the four figures, line chart, bar chart and funnel |
 | `src/features/import/` | The three-step import dialog |
 
 ### End to end: `e2e/`
@@ -102,19 +101,19 @@ This differs from the build order in the spec in one way: sample data and backup
 ### Phase 5: Pipeline
 
 1. Try the drag-and-drop library first with the real card count, including the shortened Won column.
-2. Columns, cards, totals, and adding a deal in a column.
+2. Columns, cards, totals, the share bar, and adding a deal in a column.
 3. Moves that show at once, are saved, and are undone if saving fails.
 4. Moving cards with the keyboard.
 
-**Done when** criterion 4 passes, and dragging feels smooth with 100 cards.
+**Done when** criterion 4 passes, dragging feels smooth with 100 cards, and the screen has been compared side by side with design C.
 
 ### Phase 6: Dashboard
 
 1. The dashboard endpoint, tested against known figures.
-2. Tiles, charts, funnel, follow-ups and recent activity, in the chosen design.
+2. Follow-ups grouped by week, recent activity, the four figures, charts and funnel, laid out as in design C.
 3. The empty dashboard.
 
-**Done when** criteria 5 and 6 pass, and the screen has been compared side by side with the mockup.
+**Done when** criteria 5 and 6 pass, and the screen has been compared side by side with design C.
 
 ### Phase 7: Import
 
@@ -181,7 +180,8 @@ Most serious first.
 | --- | --- | --- |
 | `money.test.ts`, `dates.test.ts` | Formats, zero, large values and no date, in any time zone | 3.5 |
 | `deals.test.ts` | The same shared example cases as the backend | R5.7, R5.9 |
-| `board.test.ts` | Moving a card anywhere, column and open totals, and a drop below the last Won card shown | R6.3, R6.4, R6.8 |
+| `follow-ups.test.ts` | Overdue, this week, next week and later: due yesterday, today, Sunday and Monday, and across the new year | R8.5 |
+| `board.test.ts` | Moving a card anywhere, column and open totals, each stage's share (including no open deals), and a drop below the last Won card shown | R6.3, R6.4, R6.8 |
 | `pipeline.test.tsx` | The card and totals change before the server answers, and go back with a message if saving fails | R6.4, R6.6 |
 | `data-table.test.tsx` | Search, three-step sorting, empty values last, no results and clearing the search | R2 |
 | `contacts-filter.test.tsx` | Each status with its count, together with search, kept in the URL | R4.3 |
@@ -199,9 +199,9 @@ Real Chrome against the whole app. Every test also fails on a console error or a
 | `organizations.spec.ts` | Adds, finds, sorts, edits, refreshes and deletes. Reads the counts and checks the contacts and deals are still there | 2, 3 |
 | `contacts.spec.ts` | The same, with each status filter, then opens a contact and follows its links | 2, 3 |
 | `deals.spec.ts` | The same, and sees a late deal marked in the table | 2, 3, 4 |
-| `pipeline.spec.ts` | Drags a card to another column, and to the top, middle and bottom of its own. Checks totals at once and order after a refresh. Checks the deals list. Adds a deal in a column. Moves a card by keyboard. Sees a failed save undone | 4 |
+| `pipeline.spec.ts` | Drags a card to another column, and to the top, middle and bottom of its own. Checks the totals and share bar at once and order after a refresh. Checks the deals list. Adds a deal in a column. Moves a card by keyboard. Sees a failed save undone | 4 |
 | `activities.spec.ts` | Logs a call with a follow-up on a contact and a deal, edits and deletes one, moves a deal, checks the timelines, and marks a follow-up done | 5 |
-| `dashboard.spec.ts` | Compares every figure with the lists. Marks a deal won and sees the tile, line, bar and funnel change | 6 |
+| `dashboard.spec.ts` | Compares every figure with the lists. Marks a deal won and sees the revenue figure, line, bar and funnel change | 6 |
 | `persistence.spec.ts` | Makes changes, restarts the app and finds them. Runs reset, then clear, visits every empty screen, and restores a backup | 2 |
 | `import.spec.ts` | For each file: downloads the template, imports new, matching and faulty rows, compares the result with the preview, then fixes the skipped rows and imports them | 10 |
 | `speed.spec.ts` | With 500 records, each list is usable within one second, and search and sorting respond at once | 9 |
@@ -212,7 +212,7 @@ Real Chrome against the whole app. Every test also fails on a console error or a
 Tests can't settle these, so they are done in phase 8 and noted in `docs/STATUS.md`:
 
 - Every action in the intent, by hand in Chrome with the console open (criterion 8).
-- Every screen looked at against the brand and the chosen mockup (criterion 7).
+- Every screen looked at against the brand, and the dashboard and pipeline against design C (criterion 7).
 - The app with the network off.
 - Setup on Windows and Linux, if a machine is available. If not, `docs/STATUS.md` says it is untested.
 - Your own verdict: would you use it in place of your spreadsheets, and show it to others (criterion 9)?
