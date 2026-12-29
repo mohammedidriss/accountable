@@ -1,0 +1,25 @@
+{
+  "name": "accountable",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "postinstall": "node scripts/setup.mjs",
+    "dev": "node scripts/dev.mjs",
+    "test": "npm run test:frontend && npm run test:backend && npm run test:e2e",
+    "test:frontend": "npm test --workspace frontend",
+    "test:backend": "uv run pytest",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0"
+  }
+}

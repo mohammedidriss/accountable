@@ -8,6 +8,7 @@ The frontend gets its data from the backend's JSON API. The backend keeps the da
 Prefer popular, well-supported libraries to custom code, such as for the data tables, the charts and the drag-and-drop pipeline. Don't hand-roll what a mature library does well. The choices:
 
 - Frontend: React Router for routing, TanStack Query for server data, TanStack Table for the tables, Recharts for the charts, `@hello-pangea/dnd` for the pipeline, React Hook Form with Zod for forms, Radix UI for dialogs, selects and menus, lucide-react for icons, and Tailwind CSS for styling with the brand's colors as tokens.
+- Starting both servers: `concurrently`, used by `scripts/dev.mjs`.
 - Backend: Pydantic (comes with FastAPI) for validation, and uvicorn to serve it.
 - Fonts are installed as npm packages (`@fontsource/instrument-sans`, `@fontsource/instrument-serif`, `@fontsource/jetbrains-mono`), not loaded from Google, so the app works with no internet.
 
@@ -18,7 +19,7 @@ For now it runs locally. Later, Supabase will provide sign-in and the database, 
 Commands are npm scripts in a `package.json` at the repo root, with `frontend/` as an npm workspace, so they work the same on Mac, Linux and Windows:
 
 - `npm install` installs the frontend packages and also runs `uv sync` for the backend (a root `postinstall` script). Node and `uv` must already be installed.
-- `npm run dev` starts the backend (port 8000) and the frontend (port 5173) together, and Vite proxies `/api` to the backend
+- `npm run dev` starts the backend (port 8000) and the frontend (port 5173) together, and Vite proxies `/api` to the backend. If a port is taken, it uses another and prints the address to open
 - `npm test` runs all the tests and fails if any test fails
 - `npm run seed` resets the database to the sample data, and warns before erasing anything
 - `npm run clear` empties the database, and warns before erasing anything

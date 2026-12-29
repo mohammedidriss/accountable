@@ -170,7 +170,7 @@ Layers in the backend are routers, then services, then repositories. Routers onl
 
 ### Runtime
 
-- `npm run dev` starts uvicorn on port 8000 and Vite on port 5173 together. Vite proxies `/api` to the backend, so the browser talks to one origin. The terminal prints the address to open: `http://localhost:5173`.
+- `npm run dev` starts uvicorn on port 8000 and Vite on port 5173 together. Vite proxies `/api` to the backend, so the browser talks to one origin. The terminal prints the address to open: `http://localhost:5173`. If another program is using either port, the next free one from 8010 or 5183 is used instead, and the printed address is the right one.
 - The database is `data/accountable.db`. The `ACCOUNTABLE_DB` environment variable overrides the path. SQLite runs in WAL mode with foreign keys on.
 - On startup the backend creates the tables if they don't exist, and seeds if the database is new (section 3.2).
 - Tests use their own database file and ports (backend 8001, frontend 5174) and a fixed date through `ACCOUNTABLE_TODAY`, so they never touch `data/accountable.db`.

@@ -1,6 +1,6 @@
 # Plan: the Accountable MVP
 
-How we build what `docs/spec.md` describes. Numbers like R5.3 are requirements in the spec, and "criterion 4" is a success criterion in `docs/intent.md`. No code is written yet.
+How we build what `docs/spec.md` describes. Numbers like R5.3 are requirements in the spec, and "criterion 4" is a success criterion in `docs/intent.md`.
 
 **The dashboard and pipeline follow design C, "Working day"** (`docs/mockups/c-working-day.html`), described in section 3.6 of the spec. Designs A and B stay in `docs/mockups/` for reference only.
 
@@ -14,6 +14,7 @@ Everything in `backend/`, `frontend/` and `e2e/` is new.
 | --- | --- |
 | `package.json`, `package-lock.json` | New. The npm scripts, the `frontend` workspace, and `postinstall` running `uv sync` |
 | `pyproject.toml`, `uv.lock` | New. Python 3.12, FastAPI, uvicorn, SQLAlchemy, python-multipart, and pytest and httpx for tests |
+| `scripts/setup.mjs`, `scripts/dev.mjs` | New. Install the backend with `uv`, and start both servers, using another port if the usual one is taken |
 | `playwright.config.ts` | New. Installed Chrome, ports 8001 and 5174, a temporary database and a fixed date |
 | `.gitignore` | Add `data/` |
 | `docs/TECH_STACK.md` | Add python-multipart and the small libraries named under Risks |
