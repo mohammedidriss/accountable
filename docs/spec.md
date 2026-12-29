@@ -1,6 +1,6 @@
 # Spec: the Accountable MVP
 
-Source: `docs/intent.md`. Technology: `docs/TECH_STACK.md`. Look and feel: the `brand` skill.
+Source: `docs/intent.md`. Mockups of the main screens: https://claude.ai/artifact/PxQCC2fxn2KGZmMYoGCBYs (private to the owner until shared). Technology: `docs/TECH_STACK.md`. Look and feel: the `brand` skill.
 
 ## Concerns
 
@@ -17,7 +17,7 @@ Read these first. Each one says what I decided, so the build can go ahead, and w
 9. **Money format.** The brand says money is always shown with its currency. Decision: `$12,400 USD` in tables, cards, tiles and tooltips. Chart axes carry "USD" in the axis title instead of on every tick.
 10. **Stage-change entries.** They are created automatically, can't be edited, and are deleted only with their deal. I read "activities can be edited and deleted" as the notes, calls and emails that people log.
 11. **"Today" is the computer's local date.** That is right for one person on one computer. When the app moves to Render the server's time zone will matter, so the backend gets "today" from one function. The tests can fix the date through an environment variable.
-12. **The pipeline has six columns.** Decision: columns have a minimum width of 220 px, and the board scrolls sideways when they don't fit.
+12. **The pipeline has six columns.** Decision: columns have a minimum width of 178 px, so all six fit at 1440 px. On narrower screens the board scrolls sideways.
 
 ## 1. Requirements
 
@@ -74,9 +74,10 @@ Numbers like R3.2 are used in the test plan at the end. "Shall" means the build 
 - R6.2 A card shows the deal name, organization, value, close date and probability, and the Late badge when late. Clicking a card opens the deal's page.
 - R6.3 Dragging a card to any position in another column changes its stage (R5.3, R5.4). Dragging within a column changes its place. The position is saved and survives a refresh.
 - R6.4 Each column header shows its deal count, total value and expected revenue. A summary strip above the board shows the total value and expected revenue of open deals only. Both update the moment a card is dropped, before the server answers.
-- R6.5 Each column has an add button that opens the deal form with that stage already chosen. The new deal goes to the bottom of the column.
+- R6.5 Each column has an add button that opens the deal form with that stage already chosen. The new deal goes to the bottom of the column, or to the top in Won and Lost (R6.8).
 - R6.6 If saving a move fails, the card goes back to where it was and an error message appears.
 - R6.7 Dragging works with the keyboard as well as the mouse.
+- R6.8 Won and Lost keep growing, so each shows its first 10 cards and a button for the rest, such as "Show 20 more deals". The count and totals in the header always cover every deal. Deals that reach Won or Lost without being dropped in a place go to the top, so the newest are in sight. A card dropped below the last one shown takes the last shown place, so it stays in sight after a refresh.
 
 ### R7 Activities and timelines
 
@@ -205,8 +206,8 @@ Delete rules are set in the foreign keys so the database enforces them. The serv
 
 ### 3.3 Business rules (backend services)
 
-- **Create deal**: if no probability is given, use the stage's. If the stage is Won or Lost and no close date is given, use today. Position is the end of the stage's column.
-- **Update deal**: if the stage changed, set probability to the new stage's unless the request also carries a probability, move the deal to the end of the new column, set the close date to today if the new stage is Won or Lost and the request carries no close date, and write a `stage_change` activity. All in one transaction.
+- **Create deal**: if no probability is given, use the stage's. If the stage is Won or Lost and no close date is given, use today. Position is the end of the stage's column, or the start for Won and Lost.
+- **Update deal**: if the stage changed, set probability to the new stage's unless the request also carries a probability, move the deal to the end of the new column (the start for Won and Lost), set the close date to today if the new stage is Won or Lost and the request carries no close date, and write a `stage_change` activity. All in one transaction.
 - **Move deal** (`POST /api/deals/{id}/move` with `stage` and `index`): take the deal out of its column, insert it at `index` in the target column, and renumber `position` 0, 1, 2 and so on in the affected columns. If the stage changed, apply the stage-change rules above. If only the order changed, write no activity.
 - **Late**: computed with the rule in R5.7. The frontend computes it from the deal's stage and close date and the browser's date, because it needs to change instantly when a card is dropped. The dashboard's late count comes from the backend with the same rule. Both have tests for the same cases.
 - **Expected revenue**: `round(value * probability / 100)` per deal, summed from the unrounded values and rounded once. The frontend and backend use the same function, with the same tests.
@@ -291,13 +292,15 @@ All paths start with `/api` and return JSON. List endpoints return every record,
 | `marigold-text` | about `#8A5A00` | Marigold used as small text on white |
 | `cerulean-text` | about `#0B6A89` | Cerulean as small text on white, and as a fill under white text |
 | `raspberry-text` | about `#C7254E` | Raspberry as small text on white, and as a fill under white text |
-| `muted` | Midnight at 60% | Secondary text, Lost stage |
+| `muted` | `#4A6A77` | Secondary text (about 5.8:1 on white) |
+| `lost` | `#8FA5AD` | Lost stage dot and chart marks |
+| `lost-pale` | `#DCE4E7` | Lost badge fill, with Midnight text |
 
 The "about" values are starting points, to be adjusted until each reaches at least 4.5:1 on white.
 
 **Buttons.** Primary: Sea Green fill, Midnight text. Secondary: white fill, Midnight text, soft shadow. Destructive: `raspberry-text` fill, white text. Panels, cards and inputs have 12 px rounded corners and no outline. Inputs sit on a slightly tinted fill with a visible focus ring in Cerulean.
 
-**Stage badges.** Pill with the stage color fill and the brand's text color for that fill: Midnight on Sea Green, Marigold and Coral. White on Midnight, on `cerulean-text` for Negotiation, and on `raspberry-text` for Late and Overdue. Badges use 13 px semibold in sentence case. Lost uses a pale muted fill with Midnight text.
+**Stage badges.** Pill with the stage color fill and the brand's text color for that fill: Midnight on Sea Green, Marigold and Coral. White on Midnight, on `cerulean-text` for Negotiation, and on `raspberry-text` for Late and Overdue. Badges use 13 px semibold in sentence case. Lost uses `lost-pale` with Midnight text.
 
 **Wording.** Plain business English and short labels: "Add deal", "Log activity", "Mark done", "Nothing due". Confirmation text states what will happen: "Delete Northwind Supply? Its 3 contacts and 2 deals will stay, but will no longer have an organization." No exclamation marks.
 
@@ -307,12 +310,12 @@ Written in `seed.py` with dates set relative to the date the data is created (or
 
 - **12 organizations** across industries: logistics, healthcare, manufacturing, retail, software, education, construction, finance, food and beverage, energy, professional services, media. Each has a website and a short note.
 - **30 contacts**: 9 leads, 8 qualified, 13 customers. Most have an organization. Two or three leads have none. All have a job title, and most have an email and phone.
-- **30 deals**:
-  - 14 won across the past 12 months, one in most months and two in a couple, with values from $4,000 to $95,000 so the line and bars have some shape. Close dates are set inside the month.
+- **46 deals**:
+  - 30 won across the past 12 months, 1 to 4 a month and rising over the year, with values from $4,000 to $95,000 so the line and bars have some shape. Close dates are set inside the month.
   - 4 lost, spread over the past 6 months.
   - 12 open: 3 in New, 3 in Qualified, 3 in Proposal and 3 in Negotiation, with expected close dates from this month to 4 months ahead. Three of them have close dates in the past (late), one has no close date.
   - Probabilities follow the stage, with two set by hand.
-- **About 70 activities**: notes, calls and emails across contacts and deals over the past three months, a stage-change entry for each won and lost deal and several open ones, about 10 follow-ups upcoming over the next two weeks, 4 overdue, and 8 done.
+- **About 110 activities**: notes, calls and emails across contacts and deals, mostly over the past three months, a stage-change entry for each won and lost deal (on its close date) and several open ones, about 10 follow-ups upcoming over the next two weeks, 4 overdue, and 8 done.
 
 ### 3.9 Import
 
@@ -345,7 +348,7 @@ Written in `seed.py` with dates set relative to the date the data is created (or
 
 ## 4. Test plan
 
-**Backend (pytest)**, against a temporary database: every endpoint's success and error cases, the probability rules (R5.2, R5.3), close date on Won and Lost (R5.4), position renumbering after moves within and across columns, cascade and unlink rules with their counts, the stage-change entries (written for moves between stages, not for moves within a column), the dashboard figures against known data (including a deal won on the last day of a month, and a late deal on the day before and the day of its close date), seed and clear behavior, the "stays empty after restart" rule, backups (made before erasing, complete, restorable, and nothing erased if one fails), the combined organization timeline, and the import: each matching rule, blank cells, repeated names, bad rows skipped while good ones are saved, created organizations, rounding, every accepted date format and a day-first date being refused, file encodings, and a changed fingerprint.
+**Backend (pytest)**, against a temporary database: every endpoint's success and error cases, the probability rules (R5.2, R5.3), close date on Won and Lost (R5.4), position renumbering after moves within and across columns, deals reaching Won or Lost going to the top, cascade and unlink rules with their counts, the stage-change entries (written for moves between stages, not for moves within a column), the dashboard figures against known data (including a deal won on the last day of a month, and a late deal on the day before and the day of its close date), seed and clear behavior, the "stays empty after restart" rule, backups (made before erasing, complete, restorable, and nothing erased if one fails), the combined organization timeline, and the import: each matching rule, blank cells, repeated names, bad rows skipped while good ones are saved, created organizations, rounding, every accepted date format and a day-first date being refused, file encodings, and a changed fingerprint.
 
 **Frontend (Vitest)**: money and date formatting, late and expected-revenue functions, the pipeline's optimistic move and rollback, table search and sort including empty values, the contact status filter.
 
