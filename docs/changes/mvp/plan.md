@@ -1,6 +1,6 @@
 # Plan: the Accountable MVP
 
-How we build what `docs/spec.md` describes. Numbers like R5.3 are requirements in the spec, and "criterion 4" is a success criterion in `docs/intent.md`.
+How we build what `docs/spec.md` describes. Numbers like R5.3 are requirements in the spec, and "criterion 4" is a success criterion in `intent.md`, beside this file.
 
 **The dashboard and pipeline follow design C, "Working day"** (`docs/mockups/c-working-day.html`), described in section 3.6 of the spec. Designs A and B stay in `docs/mockups/` for reference only.
 

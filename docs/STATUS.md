@@ -1,4 +1,4 @@
-The MVP is built: all eight phases of `docs/plan.md`. The dashboard, organizations, contacts, deals, pipeline, activities and CSV import all work.
+The MVP is built. The dashboard, organizations, contacts, deals, pipeline, activities and CSV import all work.
 
 ## Setting up
 
@@ -69,5 +69,6 @@ The review was done by the same agent that built the MVP, so a second reviewer m
 
 ## Still to check
 
-- **By a person**: use the app as a salesperson would, with the browser console open, and judge the look against the brand (success criteria 7 to 9 in `docs/intent.md`). The tests cover every action, but not whether it feels right.
+- **By a person**: use the app as a salesperson would, with the browser console open, and judge the look against the brand. The tests cover every action, but not whether it feels right.
 - **Windows and Linux**: only tried on a Mac so far.
+- **Form focus**: when a form opens, the Close button has the focus, not the first field, so you have to click or press Tab before typing. The original design meant the first field to have it.
