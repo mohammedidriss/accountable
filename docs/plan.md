@@ -28,6 +28,7 @@ How we build what `docs/spec.md` describes. Numbers like R5.3 are requirements i
 | File | What it holds |
 | --- | --- |
 | `main.py` | Started, with the health check. The app, startup (create tables, first seed), error format, `GET /api/health` |
+| `security.py` | Refuses requests from other websites |
 | `config.py` | Database path, backup folder and the only `today()` and `now()` functions |
 | `db.py` | Engine with WAL and foreign keys on, the five tables, indexes and check constraints |
 | `schemas.py` | Request and response models, with the validation rules |
@@ -182,7 +183,8 @@ Most serious first.
 | `test_backup.py` | A backup is complete while the app is running, can be restored, and stops the erase or import if it fails | R9.5, R9.6, R10.9 |
 | `test_import_parsing.py` | Encodings, commas and semicolons, amounts, rounding, every accepted date format, `25/12/2026` refused, missing or unknown columns, and the 1,000-row limit | R10.8, 3.9 |
 | `test_import_plan.py` | Each matching rule, contacts with no email, repeated names, repeated rows, blank cells, created organizations, and good rows saved when others fail | R10.2 to R10.6 |
-| `test_import_api.py` | The preview saves nothing. What is saved equals the preview. Changed data returns a new preview | R10.1, R10.7 |
+| `test_config.py`, `test_security.py` | The real time unless the date is fixed. Requests from other websites and other addresses are refused | 2, 3.2 |
+| `test_import_api.py` | The preview saves nothing. What is saved equals the preview. Changed data returns a new preview. A failure partway saves nothing | R10.1, R10.7 |
 
 ### Frontend unit tests: `frontend/tests/`
 
@@ -198,6 +200,7 @@ Most serious first.
 | `contacts-filter.test.tsx` | Each status with its count, together with search, kept in the URL | R4.3 |
 | `forms.test.tsx` | Required fields, messages beside fields, server errors, and probability following the stage | R3.1, R4.1, R5.1, R5.3 |
 | `confirm-delete.test.tsx` | The right wording and counts for each kind of record, including one and none | R2.5 |
+| `offline.test.tsx` | Loading and saving work with no internet connection | R1.4 |
 | `dashboard.test.tsx` | No data: zeros, a message in each chart and "Nothing due". Empty follow-up groups are left out | R1.5, R8 |
 | `import-dialog.test.tsx` | The three steps, errors first, and the button turned off when nothing can be imported | R10 |
 

@@ -19,7 +19,7 @@ def own_database(tmp_path, monkeypatch):
 @pytest.fixture
 def sample_client():
     """The app as it starts the first time, with the sample data."""
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://localhost") as client:
         yield client
 
 
@@ -29,7 +29,7 @@ def client():
     metadata.create_all(get_engine())
     with writing(get_engine()).begin() as conn:
         app_state.mark_seeded(conn)
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://localhost") as client:
         yield client
 
 

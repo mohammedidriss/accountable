@@ -12,6 +12,8 @@ import { today } from '../../lib/dates'
 export function useBoard(saved: Deal[]) {
   const queryClient = useQueryClient()
   const [unconfirmed, setUnconfirmed] = useState<Move[]>([])
+  // Kept here because the mutation only remembers the error of the latest move.
+  const [error, setError] = useState<Error | null>(null)
 
   const save = useMutation({
     mutationFn: ({ id, stage, index }: Move) =>
@@ -23,6 +25,7 @@ export function useBoard(saved: Deal[]) {
         moveDeal(deals, move, today()).map((other) => (other.id === deal.id ? deal : other)),
       )
     },
+    onError: setError,
     onSettled: (_deal, _error, move) => {
       setUnconfirmed((moves) => moves.filter((other) => other !== move))
       void queryClient.invalidateQueries()
@@ -31,8 +34,9 @@ export function useBoard(saved: Deal[]) {
 
   return {
     deals: unconfirmed.reduce((deals, move) => moveDeal(deals, move, today()), saved),
-    error: save.error,
+    error,
     move: (move: Move) => {
+      setError(null)
       setUnconfirmed((moves) => [...moves, move])
       save.mutate(move)
     },

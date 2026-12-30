@@ -147,3 +147,20 @@ test('an activity left at its default time lets the server set it', async () => 
     follow_up_date: null,
   })
 })
+
+test('a message about something the form does not show is still shown', async () => {
+  const gone = 'That deal no longer exists. Choose another.'
+  mockApi({
+    'POST /activities': () => ({
+      status: 422,
+      body: { message: 'Check the marked fields.', fields: { deal_id: gone } },
+    }),
+  })
+  renderApp(<ActivityForm about={{ deal_id: 'd1' }} onClose={onClose} />)
+
+  await userEvent.type(field(/^Description/), 'Called')
+  await press('Log activity')
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(gone)
+  expect(onClose).not.toHaveBeenCalled()
+})

@@ -134,7 +134,9 @@ accountable/
       repositories/       one module per table, SQLAlchemy Core queries
       services/           business rules (stage moves, probability, dashboard)
       routers/            thin HTTP layer, one per resource
-      seed.py             sample data, plus the seed and clear CLI
+      seed.py             first fill, plus the seed and clear CLI
+      sample_data.py      the sample data
+      security.py         refuses requests from other websites
       backup.py           dated copies of the database
     tests/                pytest
   frontend/
@@ -171,6 +173,7 @@ Layers in the backend are routers, then services, then repositories. Routers onl
 ### Runtime
 
 - `npm run dev` starts uvicorn on port 8100 and Vite on port 5173 together. Vite proxies `/api` to the backend, so the browser talks to one origin. The terminal prints the address to open: `http://localhost:5173`. If another program is using either port, the next free one from 8110 or 5183 is used instead, and the printed address is the right one.
+- There is no sign-in, so the backend only answers this computer's own addresses, and refuses requests that a browser says come from another website.
 - The database is `data/accountable.db`. The `ACCOUNTABLE_DB` environment variable overrides the path. SQLite runs in WAL mode with foreign keys on.
 - On startup the backend creates the tables if they don't exist, and seeds if the database is new (section 3.2).
 - Tests use their own database file and ports (backend 8001, frontend 5174) and a fixed date through `ACCOUNTABLE_TODAY`, so they never touch `data/accountable.db`.
@@ -207,7 +210,7 @@ Delete rules are set in the foreign keys so the database enforces them. The serv
 ### 3.3 Business rules (backend services)
 
 - **Create deal**: if no probability is given, use the stage's. If the stage is Won or Lost and no close date is given, use today. Position is the end of the stage's column, or the start for Won and Lost.
-- **Update deal**: if the stage changed, set probability to the new stage's unless the request also carries a probability, move the deal to the end of the new column (the start for Won and Lost), set the close date to today if the new stage is Won or Lost and the request carries no close date, and write a `stage_change` activity. All in one transaction.
+- **Update deal**: if the stage changed, set probability to the new stage's unless the request also carries a probability, move the deal to the end of the new column (the start for Won and Lost), set the close date to today if the new stage is Won or Lost and the request carries no close date, and write a `stage_change` activity. A Won or Lost deal can't be saved without a close date, because its revenue would be missing from the dashboard. All in one transaction.
 - **Move deal** (`POST /api/deals/{id}/move` with `stage` and `index`): take the deal out of its column, insert it at `index` in the target column, and renumber `position` 0, 1, 2 and so on in the affected columns. If the stage changed, apply the stage-change rules above. If only the order changed, write no activity.
 - **Late**: computed with the rule in R5.7. The frontend computes it from the deal's stage and close date and the browser's date, because it needs to change instantly when a card is dropped. The dashboard's late count comes from the backend with the same rule. Both have tests for the same cases.
 - **Expected revenue**: `round(value * probability / 100)` per deal, summed from the unrounded values and rounded once. The frontend and backend use the same function, with the same tests.
@@ -311,7 +314,7 @@ The "about" values are starting points, to be adjusted until each reaches at lea
 
 ### 3.8 Sample data
 
-Written in `seed.py` with dates set relative to the date the data is created (or to `ACCOUNTABLE_TODAY`), so there are always late deals and overdue follow-ups. Names are made up and industry-neutral.
+Written in `sample_data.py` with dates set relative to the date the data is created (or to `ACCOUNTABLE_TODAY`), so there are always late deals and overdue follow-ups. Names are made up and industry-neutral.
 
 - **12 organizations** across industries: logistics, healthcare, manufacturing, retail, software, education, construction, finance, food and beverage, energy, professional services, media. Each has a website and a short note.
 - **30 contacts**: 9 leads, 8 qualified, 13 customers. Most have an organization. Two or three leads have none. All have a job title, and most have an email and phone.
@@ -336,7 +339,7 @@ Written in `seed.py` with dates set relative to the date the data is created (or
 - **Defaults**: a new contact with no status is a lead. A new deal with no probability takes its stage's.
 - **Rules**: imported deals go through the same services as the forms, so a stage change sets the probability, sets the close date and adds a timeline entry (section 3.3). A probability or close date in the file wins over the automatic one.
 - **Values**: a dollar sign and thousands commas are accepted, and half dollars round up. Dates can be `2026-03-12`, `12 Mar 2026`, `12-Mar-2026` or month/day/year, such as `3/12/2026`, `03/12/2026` or `3/12/26` (two-digit years are 2000 to 2099). A date that doesn't exist in that order, such as `25/12/2026`, is a row error that says month comes first.
-- **Files**: UTF-8 (with or without a byte order mark) or Windows-1252, separated by commas or semicolons, up to 1,000 rows. A file with a missing or unknown column heading is refused as a whole, with a message naming the column.
+- **Files**: UTF-8 (with or without a byte order mark) or Windows-1252, separated by commas or semicolons, up to 1,000 rows. A file with a missing or unknown column heading is refused as a whole, with a message naming the column. So is a file with a double quote that is never closed, with a message naming the row, because it would hide the rows after it.
 - **Saving**: the backend works out a plan (add, update, unchanged or error for each row) with one function, used by both the preview and the import. The preview returns a fingerprint of that plan. The import works the plan out again and saves only if the fingerprint is the same. All good rows are saved in one transaction. An organization is created only if a good row needs it, and only once per file.
 
 ### 3.10 Commands

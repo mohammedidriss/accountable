@@ -1,5 +1,6 @@
 import pytest
 from app import config
+from app.services import organizations
 
 FILE = b"name,website,industry,notes\nAcme,acme.example,,\nZeta,,,\n"
 
@@ -77,6 +78,32 @@ def test_if_the_backup_fails_nothing_is_imported(client, send, monkeypatch):
 
     assert reply.status_code == 500
     assert "nothing was imported" in reply.json()["message"]
+    assert client.get("/api/organizations").json() == []
+
+
+def test_an_amount_too_large_is_an_error_on_its_row_only(send):
+    head = b"name,organization,contact_email,stage,value,probability,close_date\n"
+    rows = b"Big,,,new," + b"9" * 40 + b",,\nFleet,,,new,10,,\n"
+
+    preview = send("deals/preview", head + rows).json()
+
+    assert preview["counts"] == {"add": 1, "update": 0, "unchanged": 0, "error": 1}
+    assert preview["rows"][0]["errors"][0]["message"] == "Enter 1,000,000,000,000 or less."
+
+
+def test_an_import_that_fails_partway_saves_nothing(client, send, monkeypatch):
+    create = organizations.create
+
+    def fail_on_the_second(conn, values):
+        if values["name"] == "Zeta":
+            raise RuntimeError("stopped partway")
+        return create(conn, values)
+
+    monkeypatch.setattr(organizations, "create", fail_on_the_second)
+    fingerprint = send("organizations/preview").json()["fingerprint"]
+
+    with pytest.raises(RuntimeError, match="partway"):
+        send("organizations", fingerprint=fingerprint)
     assert client.get("/api/organizations").json() == []
 
 

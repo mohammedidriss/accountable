@@ -25,8 +25,10 @@ export function FormDialog<Values extends FieldValues, Output>(props: Props<Valu
       onClose()
     } catch (error) {
       const fields = error instanceof ApiError ? Object.entries(error.fields) : []
+      const shown = form.getValues()
       for (const [field, message] of fields) {
-        form.setError(field as Path<Values>, { message })
+        // A message for something this form doesn't show goes at the bottom instead.
+        form.setError(field in shown ? (field as Path<Values>) : 'root', { message })
       }
       if (fields.length === 0) form.setError('root', { message: (error as Error).message })
     }

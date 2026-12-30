@@ -44,6 +44,8 @@ def test_the_error_column_is_ignored_and_short_rows_are_fine():
         (b"PK\x03\x04rest", "spreadsheet"),
         ("name,notes\nA,\n".encode("utf-16"), "can read"),
         (b"\x89PNG\x00\x01", "can read"),
+        (b'name,notes\nA,x\nB,"open\nC,y\nD,z\n', "Row 3 .* double quote"),
+        (b'name,notes\nA,"x" y\n', "Row 2 .* double quote"),
     ],
 )
 def test_files_refused_as_a_whole(data, message):
@@ -68,6 +70,7 @@ def test_up_to_1000_rows():
         ("12401.5", 12402),
         ("0", 0),
         ("1,234,567.89", 1234568),
+        ("9" * 40, int("9" * 40)),
     ],
 )
 def test_amounts(text, dollars):

@@ -44,7 +44,28 @@ The browser tests save a picture of every screen in `test-results/screens`.
 
 ## Reviewing
 
-Every change is reviewed against `docs/REVIEW.md` before it merges. The MVP has not been reviewed yet.
+Every change is reviewed against `docs/REVIEW.md` before it merges.
+
+### Review of the MVP, 30 December 2026
+
+Commit `05ff8fc`: the code under `backend/app` and `frontend/src`, apart from the sample data, the styles and three small display files. Each finding was reproduced or checked against the code.
+
+| | Level | Where | What goes wrong | Status |
+| --- | --- | --- | --- | --- |
+| 1 | Important | `frontend/src/api/queryClient.ts` | If the computer loses its internet connection while the app is open, lists stop loading and saves wait until it is back, although everything runs on this computer (R1.4) | Fixed |
+| 2 | Important | `backend/app/main.py` | The backend answers any website. A page open in the same browser could import records into Accountable without being seen, or read them by pointing its own address at this computer | Fixed |
+| 3 | Important | `backend/app/services/csv_files.py` | A quote that is never closed in a CSV swallows every row after it into one cell. The preview counts one good row, and the others are lost without an error (R10.6) | Fixed |
+| 4 | Important | `frontend/src/features/pipeline/useBoard.ts` | When two cards are moved quickly and the first can't be saved, it jumps back with no message (R6.6) | Fixed |
+| 5 | Minor | `backend/app/services/deals.py` | The close date of a won deal can be blanked, and its revenue then disappears from the dashboard | Fixed |
+| 6 | Minor | `backend/app/services/csv_files.py` | An amount of 29 digits or more in a CSV stops the whole file with "Accountable is not responding" | Fixed |
+| 7 | Minor | `frontend/src/components/FormDialog.tsx` | Logging an activity on a record that has just been deleted does nothing and says nothing, because the message is for a field the form doesn't show | Fixed |
+| 8 | Minor | `backend/tests/test_import_api.py` | No test proves that an import that fails partway saves nothing | Fixed |
+| 9 | Nit | `backend/app/config.py` | `now()` reads the date and the time separately, so an entry logged exactly at midnight can be a day out | Fixed |
+| 10 | Nit | `docs/spec.md` | Says the sample data is in `seed.py`. It is in `sample_data.py` | Fixed |
+
+After the fixes, all 288 tests pass: 179 backend, 76 frontend and 33 in Chrome. The offline and other-website fixes were also checked in the running app.
+
+The review was done by the same agent that built the MVP, so a second reviewer may see things it missed. It did not cover Windows and Linux, how the app looks, or every test file line by line.
 
 ## Still to check
 

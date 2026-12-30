@@ -5,6 +5,7 @@ from sqlalchemy import Connection
 from app import config
 from app.db import activities as activities_table
 from app.db import deals as table
+from app.errors import InvalidField
 from app.repositories import activities, common, contacts, deals, organizations
 from app.rules import CLOSED_STAGES, with_stage_effects
 from app.services.common import check_link, found
@@ -32,9 +33,12 @@ def update(conn: Connection, deal_id: str, values: dict) -> dict:
     values = with_stage_effects(stage_before, values, config.today())
     if values.get("probability", 0) is None:
         del values["probability"]  # blank, with no new stage to take one from
+    stage = values.get("stage", stage_before)
+    if stage in CLOSED_STAGES and "close_date" in values and values["close_date"] is None:
+        # Without it, the revenue of a won deal would be missing from the dashboard.
+        raise InvalidField("close_date", "A won or lost deal needs a close date.")
     common.change(conn, table, deal_id, values)
 
-    stage = values.get("stage", stage_before)
     if stage != stage_before:
         _record_stage_change(conn, deal_id, stage_before, stage)
         _place(conn, deal_id, stage, _arrival_index(conn, stage))

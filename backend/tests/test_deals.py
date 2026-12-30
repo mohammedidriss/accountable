@@ -85,6 +85,18 @@ def test_closing_sets_the_date_to_today_and_reopening_keeps_it(client, add, stag
     assert client.patch(url, json={"stage": "proposal"}).json()["close_date"] == "2026-12-20"
 
 
+def test_a_won_deal_keeps_a_close_date_so_its_revenue_is_counted(client, add):
+    deal = add("deals", name="Fleet", value=1, stage="won")
+    url = f"/api/deals/{deal['id']}"
+
+    refused = client.patch(url, json={"close_date": None})
+    assert refused.status_code == 422
+    assert refused.json()["fields"] == {"close_date": "A won or lost deal needs a close date."}
+
+    reopened = client.patch(url, json={"stage": "new", "close_date": None})
+    assert reopened.json()["close_date"] is None
+
+
 def test_a_close_date_given_with_the_stage_wins(client, add):
     deal = add("deals", name="Fleet", value=1)
     body = {"stage": "won", "close_date": "2026-11-30"}

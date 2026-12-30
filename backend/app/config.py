@@ -22,4 +22,6 @@ def today() -> date:
 
 def now() -> datetime:
     """The time in UTC. With a fixed date, it is that date at the real time of day."""
+    if not os.environ.get("ACCOUNTABLE_TODAY"):
+        return datetime.now(UTC)
     return datetime.combine(today(), datetime.now().time()).astimezone(UTC)

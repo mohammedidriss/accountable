@@ -43,7 +43,7 @@ def test_a_new_database_has_the_promised_mix(sample_client):
 @pytest.mark.parametrize("today", ["2027-01-01", "2028-02-29", "2027-03-31"])
 def test_the_sample_works_on_awkward_dates(monkeypatch, today):
     monkeypatch.setenv("ACCOUNTABLE_TODAY", today)
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://localhost") as client:
         won = [d["close_date"] for d in client.get("/api/deals").json() if d["stage"] == "won"]
 
     assert max(won) <= today
@@ -51,21 +51,21 @@ def test_the_sample_works_on_awkward_dates(monkeypatch, today):
 
 
 def test_changes_survive_a_restart():
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://localhost") as client:
         client.post("/api/organizations", json={"name": "Zebra"})
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://localhost") as client:
         assert len(names(client)) == 13 and "Zebra" in names(client)
 
 
 def test_clear_stays_empty_after_a_restart_and_seed_fills_it_again():
-    with TestClient(app):
+    with TestClient(app, base_url="http://localhost"):
         pass
     assert seed.main(["clear", "--yes"]) == 0
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://localhost") as client:
         assert [names(client, r) for r in ("organizations", "contacts", "deals")] == [[], [], []]
 
     assert seed.main(["seed", "--yes"]) == 0
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://localhost") as client:
         assert len(names(client)) == 12
 
 

@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 
 def names():
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://localhost") as client:
         return [record["name"] for record in client.get("/api/organizations").json()]
 
 
@@ -23,7 +23,7 @@ def restore(backup):
 
 
 def test_a_backup_taken_while_running_is_complete_and_can_be_put_back():
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://localhost") as client:
         client.post("/api/organizations", json={"name": "Zebra"})
         backup = save_backup()
         client.post("/api/organizations", json={"name": "Too late"})

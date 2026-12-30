@@ -94,4 +94,10 @@ test('quick moves are sent one at a time, and one failing keeps the other', asyn
 
   expect(within(column('New')).getByText('Alpha')).toBeInTheDocument()
   expect(within(column('Won')).getByText('Beta')).toBeInTheDocument()
+  const undone = 'The move was not saved, so it was undone. Busy.'
+  expect(screen.getByRole('alert')).toHaveTextContent(undone)
+
+  // The other move being saved doesn't take the message away before it is read.
+  await act(async () => answers[1]!({ body: { ...server[1]!, stage: 'won' } }))
+  expect(screen.getByRole('alert')).toHaveTextContent(undone)
 })

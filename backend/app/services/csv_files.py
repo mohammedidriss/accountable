@@ -46,10 +46,7 @@ def read_csv(data: bytes, columns: tuple[str, ...]) -> CsvFile:
     text = _decode(data)
     first_line = text.lstrip().partition("\n")[0]
     delimiter = ";" if first_line.count(";") > first_line.count(",") else ","
-    try:
-        lines = list(csv.reader(io.StringIO(text, newline=""), delimiter=delimiter))
-    except csv.Error as error:
-        raise BadFile("This file can't be read as a CSV. Save it again as a CSV file.") from error
+    lines = _split(text, delimiter)
 
     filled = [(number, line) for number, line in enumerate(lines, 1) if any(map(str.strip, line))]
     if not filled:
@@ -68,6 +65,20 @@ def read_csv(data: bytes, columns: tuple[str, ...]) -> CsvFile:
     return CsvFile(
         headings, delimiter, [_row(number, line, headings) for number, line in filled[1:]]
     )
+
+
+def _split(text: str, delimiter: str) -> list[list[str]]:
+    lines = []
+    try:
+        # Strict, because a quote left open would otherwise swallow all the rows after it.
+        # The rows read before an error stay in the list, which gives the number of the bad one.
+        lines.extend(csv.reader(io.StringIO(text, newline=""), delimiter=delimiter, strict=True))
+    except csv.Error as error:
+        raise BadFile(
+            f"Row {len(lines) + 1} can't be read. It may have a double quote that is never closed "
+            "or is in the wrong place. Correct it, then choose the file again."
+        ) from error
+    return lines
 
 
 def _decode(data: bytes) -> str:
@@ -129,7 +140,7 @@ def read_dollars(text: str) -> int:
     )
     if not amount:
         raise ValueError("Enter an amount in dollars, such as 12400 or $12,400.")
-    return int(Decimal(amount[1].replace(",", "")).quantize(Decimal(1), ROUND_HALF_UP))
+    return int(Decimal(amount[1].replace(",", "")).to_integral_value(ROUND_HALF_UP))
 
 
 def read_percent(text: str) -> int:
