@@ -1,0 +1,75 @@
+@import 'tailwindcss';
+
+/* Brand tokens, from section 3.7 of docs/spec.md. Only these colors exist. */
+@theme {
+  --color-*: initial;
+  --color-midnight: #073b4c;
+  --color-sea-green: #06d6a0;
+  --color-marigold: #ffc145;
+  --color-coral: #f78c6b;
+  --color-cerulean: #118ab2;
+  --color-raspberry: #ef476f;
+  --color-page: #f0f4f5;
+  --color-panel: #ffffff;
+  --color-sea-green-text: #047857;
+  --color-marigold-text: #8a5a00;
+  --color-cerulean-text: #0b6a89;
+  --color-raspberry-text: #c7254e;
+  --color-muted: #4a6a77;
+  --color-lost: #8fa5ad;
+  --color-lost-pale: #dce4e7;
+  --color-sea-green-pale: #d3f6ec;
+  --color-cerulean-pale: #d9ecf4;
+  --color-marigold-pale: #ffe9bf;
+  --color-raspberry-pale: #fdeef2;
+  --color-line: #e3eaec;
+
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --radius-panel: 16px;
+  --radius-card: 12px;
+
+  --shadow-soft: 0 1px 3px rgb(7 59 76 / 0.16);
+  --shadow-lift: 0 4px 14px rgb(7 59 76 / 0.16);
+  --shadow-dialog: 0 24px 60px rgb(7 59 76 / 0.3);
+}
+
+@layer base {
+  body {
+    background: var(--color-page);
+    color: var(--color-midnight);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  button:not(:disabled),
+  label:has(input[type='checkbox']) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-cerulean);
+    outline-offset: 2px;
+  }
+}
+
+@utility figure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+@utility field {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-card);
+  background: var(--color-page);
+
+  &:focus-visible {
+    outline-offset: 0;
+  }
+}

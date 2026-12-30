@@ -1,0 +1,21 @@
+{
+  "today": "2026-12-29",
+  "late": [
+    { "name": "open, due yesterday", "stage": "proposal", "close_date": "2026-12-28", "late": true },
+    { "name": "open, due today", "stage": "proposal", "close_date": "2026-12-29", "late": false },
+    { "name": "open, due tomorrow", "stage": "new", "close_date": "2026-12-30", "late": false },
+    { "name": "open, no date", "stage": "negotiation", "close_date": null, "late": false },
+    { "name": "open, due last year", "stage": "qualified", "close_date": "2025-12-30", "late": true },
+    { "name": "won long ago", "stage": "won", "close_date": "2026-01-05", "late": false },
+    { "name": "lost long ago", "stage": "lost", "close_date": "2026-01-05", "late": false }
+  ],
+  "expected_revenue": [
+    { "name": "no deals", "deals": [], "expected": 0 },
+    { "name": "one deal", "deals": [[18000, 10]], "expected": 1800 },
+    { "name": "a half rounds up", "deals": [[50, 25]], "expected": 13 },
+    { "name": "just under a half rounds down", "deals": [[49, 1]], "expected": 0 },
+    { "name": "rounded once, after adding up", "deals": [[1, 40], [1, 40], [1, 40]], "expected": 1 },
+    { "name": "won counts in full, lost not at all", "deals": [[900, 100], [500, 0]], "expected": 900 },
+    { "name": "large values stay exact", "deals": [[1000000000000, 75], [1, 50]], "expected": 750000000001 }
+  ]
+}

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountable mockup: Big picture</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="icon" href="data:,">
+<style>
+/* Shared by all three mockups */
+:root { --midnight: #073B4C; --green: #06D6A0; --marigold: #FFC145; --coral: #F78C6B; --cerulean: #118AB2; --cerulean-text: #0B6A89; --raspberry-text: #C7254E; --muted: #4A6A77; --page: #F0F4F5; --lost: #8FA5AD; --lost-pale: #DCE4E7; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; display: flex; background: var(--page); color: var(--midnight); font: 14px/1.45 'Instrument Sans', system-ui, sans-serif; }
+h1, h2, p, ul { margin: 0; padding: 0; } ul { list-style: none; }
+h1 { font-size: 24px; font-weight: 600; letter-spacing: -.01em; } h2 { font-size: 16px; font-weight: 600; }
+b { font-weight: 600; } em { font-style: normal; color: var(--muted); font-size: 13px; display: block; } .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.n { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 500; } .n small { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: -2px; }
+.i { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; } :focus-visible { outline: 3px solid var(--cerulean); outline-offset: 2px; }
+aside { flex: 0 0 232px; padding: 28px 16px; } .brand { padding: 0 14px 28px; font-size: 22px; font-weight: 700; letter-spacing: -.02em; } .brand span { display: block; font: 400 18px/1.3 'Instrument Serif', serif; letter-spacing: 0; color: var(--muted); }
+nav { display: grid; gap: 4px; } nav a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border-radius: 12px; font-weight: 500; color: inherit; text-decoration: none; } nav a[href]:hover { background: #fff; } nav a[aria-current] { background: var(--green); font-weight: 600; }
+main { flex: 1; min-width: 0; padding: 28px 32px 32px 16px; } header { display: flex; justify-content: space-between; align-items: center; min-height: 48px; margin-bottom: 20px; }
+.primary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px; background: var(--green); font-weight: 600; }
+.panel { background: #fff; border-radius: 16px; padding: 24px; min-width: 0; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 13px; line-height: 18px; font-weight: 600; white-space: nowrap; }
+.badge.new { background: var(--green); } .badge.qualified { background: var(--marigold); } .badge.proposal { background: var(--coral); } .badge.negotiation { background: var(--cerulean-text); color: #fff; } .badge.late { background: var(--raspberry-text); color: #fff; }
+.new { --c: var(--green); } .qualified { --c: var(--marigold); } .proposal { --c: var(--coral); } .negotiation { --c: var(--cerulean); } .won { --c: var(--midnight); } .lost { --c: var(--lost); }
+table { width: 100%; border-collapse: collapse; } th, td { padding: 9px 0 9px 12px; text-align: left; font-weight: 500; } th:first-child { padding-left: 0; } thead th { font-size: 13px; color: var(--muted); } .r { text-align: right; }
+.task { display: flex; justify-content: space-between; gap: 12px; } .task label { display: flex; gap: 12px; padding: 6px 0; cursor: pointer; min-width: 0; } .task input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--cerulean-text); } .task time { padding-top: 6px; font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; } .od time { color: var(--raspberry-text); font-weight: 600; } .task:has(:checked) { text-decoration: line-through; opacity: .6; }
+.feed li { display: flex; gap: 12px; align-items: flex-start; } .feed b { font-weight: 500; } .ic { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--page); } .ic.move { background: #D3F6EC; }
+svg text { font: 12px 'Instrument Sans', sans-serif; fill: var(--muted); } svg text.n { font-family: 'JetBrains Mono', monospace; } svg text.v { font-size: 13px; font-weight: 600; fill: var(--midnight); } svg line { stroke: #E3EAEC; } .chart { margin-top: 14px; } .chart svg { display: block; } .chart rect { fill: var(--cerulean); } .line { fill: none; stroke: var(--green); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; } circle { fill: #fff; stroke: var(--green); stroke-width: 2.5; } circle.now { fill: var(--midnight); stroke: #fff; stroke-width: 3; } circle.hit { fill: transparent; stroke: none; }
+#tip { position: fixed; z-index: 9; padding: 6px 12px; border-radius: 10px; background: var(--midnight); color: #fff; font-size: 13px; font-weight: 500; pointer-events: none; }
+.scroll { overflow-x: auto; } #board { display: grid; grid-template-columns: repeat(6, minmax(178px, 1fr)); gap: 10px; align-items: stretch; }
+.col { border-radius: 16px; padding: 10px; min-width: 0; } .cards { display: grid; gap: 8px; align-content: start; } .card { border-radius: 12px; padding: 12px; cursor: grab; min-width: 0; } .card:hover { box-shadow: 0 4px 14px rgba(7, 59, 76, .16); } .card b { line-height: 1.3; display: block; } .ghost { opacity: .35; } .slot { height: 56px; border-radius: 12px; background: #BFEFE1; }
+.add { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -8px -10px auto; border-radius: 12px; } .more { min-height: 44px; border-radius: 12px; font-weight: 600; font-size: 13px; background: rgba(255, 255, 255, .6); } .row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--muted); } .odd { color: var(--raspberry-text); font-weight: 600; }
+.primary:active, .card:active { transform: translateY(1px); }
+
+/* This design: Big picture */
+.hero { display: grid; grid-template-columns: 270px 1fr; gap: 32px; padding: 28px; } .hero .big { display: block; font-size: 50px; line-height: 1.1; font-weight: 600; letter-spacing: -.05em; margin-top: 6px; } .big small { display: block; font-size: 16px !important; letter-spacing: 0; margin: 4px 0 0 2px !important; } .facts { display: grid; gap: 14px; margin-top: 26px; } .facts .n { font-size: 20px; font-weight: 600; } .facts .odd .n { color: var(--raspberry-text); } .facts p { color: var(--muted); font-size: 13px; font-weight: 500; }
+.g { display: grid; gap: 20px; margin-top: 20px; } .g1 { grid-template-columns: 7fr 4fr; } .g2 { grid-template-columns: 1fr 1fr; }
+.steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; height: 262px; margin: 16px 0 14px; } .steps div { display: flex; flex-direction: column; justify-content: flex-end; } .steps i { display: block; border-radius: 12px; background: var(--c); margin: 6px 0; } .steps .n { font-weight: 600; } .steps b, .steps .n { text-align: center; }
+.feed { display: grid; gap: 34px; margin-top: 18px; } .tl { margin-top: 12px; }
+#strip { display: flex; align-items: baseline; gap: 12px 40px; flex-wrap: wrap; margin-bottom: 22px; } #strip .n { font-size: 40px; font-weight: 600; letter-spacing: -.04em; } #strip .n small { font-size: 15px; letter-spacing: 0; margin-left: -10px; } #strip p { font-weight: 500; color: var(--muted); }
+.col { padding: 0; } .hd { border-radius: 16px; padding: 12px 12px 14px; margin-bottom: 10px; background: var(--c); min-height: 104px; } .negotiation .hd { background: var(--cerulean-text); } .lost .hd { background: var(--lost-pale); } .hd > div { display: flex; align-items: center; gap: 8px; } .hd .n small, .hd .n, .hd .sub { color: inherit; } .hd > b .n { font-size: 17px; font-weight: 600; } .negotiation .hd, .won .hd { color: #fff; } .hd .sub { font-size: 12px; margin-top: 2px; }
+.card { background: #fff; padding: 14px 12px; } .card > .n { font-size: 17px; font-weight: 600; display: block; margin-bottom: 6px; } .card .row { margin-top: 10px; } .card .badge { margin-top: 10px; } .more { background: #fff; }
+</style>
+</head>
+<body>
+<aside><div class="brand">Accountable<span>Sales, in one place</span></div><nav id="nav" aria-label="Main"></nav></aside>
+<main id="dashboard"><header><div><h1>Dashboard</h1><p class="sub">Tuesday 29 December 2026</p></div><button class="primary" id="add1">+ Add deal</button></header><div id="dash"></div></main>
+<main id="pipeline" hidden><header><h1>Pipeline</h1><button class="primary" id="add2">+ Add deal</button></header><section id="strip" class=""></section><div class="scroll"><div id="board"></div></div></main>
+<div id="tip" hidden></div>
+<script>
+// This design's own templates
+const dash = () => `<section class="panel hero"><div><h2>Revenue won in December</h2><span class="n big">${num(now.revenue)}<small>USD, from ${now.count} deals</small></span>
+  <div class="facts"><div><p>Open pipeline, ${open().length} deals</p>${usd(value(open()))}</div><div><p>Expected revenue</p>${usd(expected(open()))}</div><div class="odd"><p>Late deals</p><span class="n">${lateCount}</span></div><div class="odd"><p>Overdue follow-ups</p><span class="n">${overdue.length}</span></div></div></div>
+  <div><h2>Revenue won per month</h2><p class="sub">Last 12 months</p><div class="chart" id="line"></div></div></section>
+  <div class="g g1">${panel('', 'Sales funnel', FUNNEL_NOTE, `<div class="steps">${funnel.map((f) => `<div class="${slug(f.stage)}">${usd(f.value)}<i style="height:${f.value / funnel[0].value * 190}px"></i><b>${f.stage}</b></div>`).join('')}</div>${stageTable()}`)}${panel('', 'Deals won per month', 'Last 12 months', '<div class="chart" id="bars"></div>')}</div>
+  <div class="g g2">${panel('', 'Follow-ups', `${overdue.length} overdue, ${followUps.length - overdue.length} coming up`, `<ul class="tl">${followUps.map((f) => task(f, date(f.due, false))).join('')}</ul>`)}${panel('', 'Recent activity', 'The 10 latest entries', activity())}</div>`;
+const charts = () => { lineChart($('#line'), 330); barChart($('#bars'), 480); };
+const strip = () => `<div><p>Open pipeline, ${open().length} deals</p>${usd(value(open()))}</div><div><p>Expected revenue</p>${usd(expected(open()))}</div>`;
+const colHead = (s, l) => `<div class="hd"><div><h2>${s}</h2><span class="n">${l.length}</span>${addBtn(s)}</div><b>${usd(value(l))}</b><p class="sub">Expected ${usd(expected(l))}</p></div>`;
+const card = (d) => `${usd(d.value)}<b>${esc(d.name)}</b><em>${esc(d.org)}</em><div class="row"><span class="${isLate(d) ? 'odd' : ''}">${date(d.close)}</span><span class="n">${d.prob}%</span></div>${isLate(d) ? LATE : ''}`;
+
+// Sample data. Every figure on both screens is worked out from it.
+const TODAY = '2026-12-29';
+const STAGES = ['New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost'];
+const PROB = { New: 10, Qualified: 25, Proposal: 50, Negotiation: 75, Won: 100, Lost: 0 };
+const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const deals = [
+  ['New', 'Route planning pilot', 'Kestrel Logistics', 18000, '2027-02-26'],
+  ['New', 'Store audit program', 'Marlow & Finch Retail', 12000, '2027-03-12'],
+  ['New', 'Newsroom support plan', 'Copperline Media', 9000, ''],
+  ['Qualified', 'Campus services renewal', 'Oakridge Academy', 24000, '2026-12-18'],
+  ['Qualified', 'Clinic onboarding', 'Bluefield Health', 32000, '2027-02-05'],
+  ['Qualified', 'Packaging line review', 'Larkspur Foods', 16000, '2027-02-19'],
+  ['Proposal', 'Plant upgrade phase 2', 'Stanton Fabrication', 38000, '2026-12-21'],
+  ['Proposal', 'Site safety rollout', 'Tern Construction', 46000, '2027-01-22'],
+  ['Proposal', 'Grid maintenance contract', 'Windrow Energy', 64000, '2027-01-29'],
+  ['Negotiation', 'Fleet services', 'Kestrel Logistics', 52000, '2027-01-08'],
+  ['Negotiation', 'Advisory retainer', 'Hale Partners', 20000, '2026-12-23', 60],
+  ['Negotiation', 'Annual support agreement', 'Quillstack Software', 28000, '2027-01-15'],
+  ['Won', 'Warehouse relocation support', 'Kestrel Logistics', 34000, '2026-12-17'],
+  ['Won', 'Patient intake redesign', 'Bluefield Health', 21000, '2026-12-10'],
+  ['Won', 'Seasonal staffing plan', 'Marlow & Finch Retail', 15000, '2026-12-04'],
+  ['Won', 'Media archive', 'Copperline Media', 12000, '2026-12-02'],
+  ['Won', 'Substation survey', 'Windrow Energy', 20000, '2026-11-26'],
+  ['Won', 'Branch security review', 'Pemberton Finance', 18000, '2026-11-17'],
+  ['Won', 'Recipe labeling update', 'Larkspur Foods', 13000, '2026-11-05'],
+  ['Won', 'Scaffold inspection plan', 'Tern Construction', 19000, '2026-10-28'],
+  ['Won', 'Library refit', 'Oakridge Academy', 16000, '2026-10-20'],
+  ['Won', 'Partner training', 'Hale Partners', 13000, '2026-10-13'],
+  ['Won', 'Release support', 'Quillstack Software', 10000, '2026-10-06'],
+  ['Won', 'Press line service', 'Stanton Fabrication', 20000, '2026-09-24'],
+  ['Won', 'Driver safety course', 'Kestrel Logistics', 14000, '2026-09-15'],
+  ['Won', 'Ward signage', 'Bluefield Health', 10000, '2026-09-03'],
+  ['Won', 'Audit preparation', 'Pemberton Finance', 18000, '2026-08-19'],
+  ['Won', 'Studio move', 'Copperline Media', 11000, '2026-08-06'],
+  ['Won', 'Cold store upgrade', 'Larkspur Foods', 18000, '2026-07-23'],
+  ['Won', 'Shop floor survey', 'Marlow & Finch Retail', 12000, '2026-07-14'],
+  ['Won', 'Term planning support', 'Oakridge Academy', 8000, '2026-07-02'],
+  ['Won', 'Meter replacement', 'Windrow Energy', 15000, '2026-06-18'],
+  ['Won', 'Help desk setup', 'Quillstack Software', 11000, '2026-06-09'],
+  ['Won', 'Crane hire agreement', 'Tern Construction', 19000, '2026-05-27'],
+  ['Won', 'Plant upgrade phase 1', 'Stanton Fabrication', 16000, '2026-05-14'],
+  ['Won', 'Strategy workshops', 'Hale Partners', 12000, '2026-05-06'],
+  ['Won', 'Depot layout review', 'Kestrel Logistics', 17000, '2026-04-22'],
+  ['Won', 'Appointment reminders', 'Bluefield Health', 14000, '2026-04-08'],
+  ['Won', 'Compliance check', 'Pemberton Finance', 18000, '2026-03-19'],
+  ['Won', 'Kitchen equipment', 'Larkspur Foods', 13000, '2026-02-24'],
+  ['Won', 'Photo licensing', 'Copperline Media', 9000, '2026-02-11'],
+  ['Won', 'Winter stock count', 'Marlow & Finch Retail', 14000, '2026-01-21'],
+  ['Lost', 'Branch refit', 'Pemberton Finance', 30000, '2026-11-24'],
+  ['Lost', 'Turbine inspection', 'Windrow Energy', 23000, '2026-10-15'],
+  ['Lost', 'Teacher training days', 'Oakridge Academy', 17000, '2026-09-09'],
+  ['Lost', 'Menu labeling', 'Larkspur Foods', 11000, '2026-08-20'],
+].map(([stage, name, org, value, close, prob], id) => ({ id, stage, name, org, value, close, prob: prob ?? PROB[stage] }));
+const followUps = [
+  ['Send the revised scope', 'Plant upgrade phase 2', '2026-12-21'],
+  ['Ask about budget sign-off', 'Priya Nair', '2026-12-22'],
+  ['Confirm the retainer hours', 'Advisory retainer', '2026-12-23'],
+  ['Share campus references', 'Campus services renewal', '2026-12-28'],
+  ['Go through the contract with Elena', 'Fleet services', '2026-12-30'],
+  ['Check the clinic start date', 'Clinic onboarding', '2027-01-04'],
+  ['New Year catch-up call', 'Elena Vasquez', '2027-01-05'],
+  ['Send site visit times', 'Site safety rollout', '2027-01-06'],
+  ['Send the final support terms', 'Annual support agreement', '2027-01-07'],
+  ['Ask who else reviews the proposal', 'Grid maintenance contract', '2027-01-08'],
+  ['Book a line walk-through', 'Packaging line review', '2027-01-11'],
+  ['Share the pilot results format', 'Route planning pilot', '2027-01-11'],
+  ['Call about store numbers', 'Leah Marlow', '2027-01-12'],
+  ['Agree a first budget range', 'Newsroom support plan', '2027-01-12'],
+].map(([text, who, due], id) => ({ id, text, who, due, late: due < TODAY }));
+const recent = [
+  ['move', 'Moved from Proposal to Negotiation', 'Fleet services', 'Today, 09:40'],
+  ['call', 'Talked through delivery dates', 'Fleet services', 'Today, 09:15'],
+  ['mail', 'Sent the updated proposal', 'Grid maintenance contract', 'Yesterday, 16:20'],
+  ['note', 'Prefers a phased rollout across three sites', 'Site safety rollout', 'Yesterday, 11:05'],
+  ['call', 'Introduced the team, booked a first meeting', 'Dana Whitlock', '23 Dec, 14:30'],
+  ['mail', 'Asked about plans for the new year', 'Elena Vasquez', '22 Dec, 11:30'],
+  ['note', 'Budget is decided in the first week of January', 'Clinic onboarding', '21 Dec, 15:45'],
+  ['move', 'Moved from New to Qualified', 'Packaging line review', '18 Dec, 13:10'],
+  ['move', 'Moved from Negotiation to Won', 'Warehouse relocation support', '17 Dec, 15:10'],
+  ['call', 'Went over the open contract questions', 'Annual support agreement', '16 Dec, 10:00'],
+];
+
+// Helpers
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const num = (n) => '$' + Math.round(n).toLocaleString('en-US');
+const usd = (n) => `<span class="n">${num(n)} <small>USD</small></span>`;
+const date = (d, year = true) => d ? `${+d.slice(8)} ${MONTHS[+d.slice(5, 7) - 1]}${year ? ' ' + d.slice(0, 4) : ''}` : 'No close date';
+const days = (d) => Math.round((Date.parse(d) - Date.parse(TODAY)) / 864e5);
+const sum = (list, f) => list.reduce((t, x) => t + f(x), 0);
+const isOpen = (d) => d.stage !== 'Won' && d.stage !== 'Lost';
+const isLate = (d) => isOpen(d) && !!d.close && d.close < TODAY;
+const at = (stage) => deals.filter((d) => d.stage === stage);
+const value = (list) => sum(list, (d) => d.value);
+const expected = (list) => sum(list, (d) => d.value * d.prob / 100);
+const slug = (s) => s.toLowerCase();
+const badge = (s) => `<span class="badge ${slug(s)}">${s}</span>`;
+const LATE = '<span class="badge late">Late</span>';
+const PATHS = {
+  dash: 'M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z', org: 'M4 21V5l8-2v18M12 9h8v12M3 21h18M8 8v0M8 12v0M8 16v0M16 13v0M16 17v0',
+  con: 'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c1-5 4-7 8-7s7 2 8 7', deal: 'M3 12V4h8l10 10-8 8zM7.500 8.500v0', pipe: 'M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v7h-4z',
+  plus: 'M12 5v14M5 12h14', move: 'M4 12h15M13 6l6 6-6 6', call: 'M5 3h4l2 5-3 2c1 3 3 5 6 6l2-3 5 2v4c-9 2-18-7-16-16z', mail: 'M3 6h18v13H3zM3 7l9 7 9-7', note: 'M5 3h10l4 4v14H5zM8 11h8M8 15h6',
+};
+const icon = (k, s = 20) => `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[k]}"/></svg>`;
+
+// Figures
+const open = () => deals.filter(isOpen);
+const byMonth = MONTHS.map((m, i) => { const w = at('Won').filter((d) => +d.close.slice(5, 7) === i + 1); return { m, revenue: value(w), count: w.length }; });
+const now = byMonth[11];
+const funnel = STAGES.slice(0, 5).map((s, i) => ({ stage: s, value: value(deals.filter((d) => d.stage !== 'Lost' && STAGES.indexOf(d.stage) >= i)) }));
+const lateCount = open().filter(isLate).length, overdue = followUps.filter((f) => f.late);
+const FUNNEL_NOTE = 'Value of deals at each stage or further on. Lost deals are left out.';
+
+// Shared pieces
+const stageTable = () => `<table><thead><tr><th scope="col">Open stage</th><th scope="col" class="r">Deals</th><th scope="col" class="r">Value</th><th scope="col" class="r">Expected</th></tr></thead><tbody>${STAGES.slice(0, 4).map((s) => `<tr><th scope="row">${badge(s)}</th><td class="r n">${at(s).length}</td><td class="r">${usd(value(at(s)))}</td><td class="r">${usd(expected(at(s)))}</td></tr>`).join('')}</tbody></table>`;
+const task = (f, when) => `<li class="task${f.late ? ' od' : ''}"><label><input type="checkbox" id="f${f.id}"><span><b>${esc(f.text)}</b><em>${esc(f.who)}</em></span></label><time>${when}</time></li>`;
+const activity = () => `<ul class="feed">${recent.map(([k, t, w, d]) => `<li><span class="ic ${k}">${icon(k, 18)}</span><div><b>${t}</b><em>${w}, ${d.replace(/^./, (c) => c.toLowerCase())}</em></div></li>`).join('')}</ul>`;
+const panel = (cls, title, sub, body) => `<section class="panel ${cls}"><h2>${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}${body}</section>`;
+
+// Charts, drawn at the width they are given
+function lineChart(el, h) {
+  const w = el.clientWidth, l = 48, r = 18, t = 26, b = 28, x = (i) => l + i * (w - l - r) / 11, y = (v) => t + (1 - v / 100000) * (h - t - b);
+  const pts = byMonth.map((d, i) => [x(i), y(d.revenue)]), path = 'M' + pts.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L'), last = pts[11];
+  el.innerHTML = `<svg width="${w}" height="${h}" role="img" aria-label="Revenue won per month, from ${num(byMonth[0].revenue)} USD in January to ${num(now.revenue)} USD in December">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06D6A0" stop-opacity=".32"/><stop offset="1" stop-color="#06D6A0" stop-opacity="0"/></linearGradient></defs>
+    <text x="${l - 10}" y="12" text-anchor="end">USD</text>
+    ${[0, 25, 50, 75, 100].map((v) => `<line x1="${l}" x2="${w - r}" y1="${y(v * 1000)}" y2="${y(v * 1000)}"/><text class="n" x="${l - 10}" y="${y(v * 1000) + 4}" text-anchor="end">${v ? v + 'k' : 0}</text>`).join('')}
+    <path d="${path}L${last[0]} ${y(0)}L${l} ${y(0)}Z" fill="url(#g)"/><path class="line" d="${path}"/>
+    ${pts.map(([a, c], i) => `<circle cx="${a}" cy="${c}" r="${i === 11 ? 7 : 4}" class="${i === 11 ? 'now' : ''}"/><circle cx="${a}" cy="${c}" r="18" class="hit" data-tip="${byMonth[i].m} 2026: ${num(byMonth[i].revenue)} USD"/><text x="${a}" y="${h - 6}" text-anchor="middle">${byMonth[i].m}</text>`).join('')}</svg>`;
+}
+function barChart(el, h) {
+  const w = el.clientWidth, t = 24, b = 28, step = w / 12, bw = Math.min(34, step * .62), y = (v) => t + (1 - v / 4) * (h - t - b);
+  el.innerHTML = `<svg width="${w}" height="${h}" role="img" aria-label="Deals won per month, from 1 in January to 4 in December">${byMonth.map((d, i) => { const c = step * (i + .5); return `<rect x="${c - bw / 2}" y="${y(d.count)}" width="${bw}" height="${y(0) - y(d.count)}" rx="6" data-tip="${d.m} 2026: ${d.count} won, ${num(d.revenue)} USD"/><text class="n v" x="${c}" y="${y(d.count) - 8}" text-anchor="middle">${d.count}</text><text x="${c}" y="${h - 6}" text-anchor="middle">${d.m}</text>`; }).join('')}</svg>`;
+}
+
+// Pipeline board: drag with the mouse, or focus a card and use the arrow keys
+const shown = { Won: 10, Lost: 10 };
+let dragged = null;
+const slot = Object.assign(document.createElement('div'), { className: 'slot' });
+function drawBoard() {
+  $('#strip').innerHTML = strip();
+  $('#board').innerHTML = STAGES.map((s) => { const list = at(s), vis = list.slice(0, shown[s] ?? list.length), rest = list.length - vis.length;
+    return `<section class="col ${slug(s)}" data-stage="${s}" aria-label="${s}">${colHead(s, list)}<div class="cards">${vis.map((d) => `<article class="card" draggable="true" tabindex="0" data-id="${d.id}">${card(d)}</article>`).join('')}${rest ? `<button class="more" data-more="${s}">Show ${rest} more deals</button>` : ''}</div></section>`; }).join('');
+}
+const addBtn = (s) => `<button class="add" aria-label="Add a deal in ${s}">${icon('plus', 18)}</button>`;
+function moveDeal(id, stage, beforeId) {
+  const d = deals.splice(deals.findIndex((x) => x.id === id), 1)[0];
+  if (d.stage !== stage) { d.stage = stage; d.prob = PROB[stage]; if (!isOpen(d)) d.close = TODAY; }
+  const i = beforeId === null ? -1 : deals.findIndex((x) => x.id === beforeId);
+  if (i < 0) deals.push(d); else deals.splice(i, 0, d);
+  drawBoard();
+}
+const board = $('#board');
+board.addEventListener('dragstart', (e) => { const c = e.target.closest('.card'); dragged = +c.dataset.id; e.dataTransfer.setData('text/plain', c.dataset.id); e.dataTransfer.effectAllowed = 'move'; setTimeout(() => c.classList.add('ghost')); });
+board.addEventListener('dragend', () => { slot.remove(); dragged = null; $('.ghost')?.classList.remove('ghost'); });
+board.addEventListener('dragover', (e) => { const col = e.target.closest('.col'); if (!col || dragged === null) return; e.preventDefault(); if (e.target === slot) return;
+  const next = [...col.querySelectorAll('.card:not(.ghost)')].find((c) => { const r = c.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
+  const cards = $('.cards', col), before = next ?? $('.more', col); if (slot.parentNode !== cards || slot.nextElementSibling !== before) cards.insertBefore(slot, before); });
+board.addEventListener('drop', (e) => { const col = e.target.closest('.col'); if (!col || dragged === null) return; e.preventDefault();
+  let next = slot.nextElementSibling; while (next && +next.dataset.id === dragged) next = next.nextElementSibling;
+  if (next?.dataset.more) next = [...col.querySelectorAll('.card:not(.ghost)')].pop();
+  const id = dragged; slot.remove(); moveDeal(id, col.dataset.stage, next ? +next.dataset.id : null); });
+board.addEventListener('click', (e) => { const m = e.target.closest('.more'); if (m) { shown[m.dataset.more] = Infinity; drawBoard(); } });
+board.addEventListener('keydown', (e) => { const c = e.target.closest('.card'); if (!c || !e.key.startsWith('Arrow')) return; e.preventDefault();
+  const id = +c.dataset.id, d = deals.find((x) => x.id === id), list = at(d.stage), i = list.indexOf(d), id2 = (x) => x ? x.id : null;
+  if (e.key === 'ArrowUp' && i) moveDeal(id, d.stage, list[i - 1].id);
+  else if (e.key === 'ArrowDown' && i < list.length - 1) moveDeal(id, d.stage, id2(list[i + 2]));
+  else { const s = STAGES[STAGES.indexOf(d.stage) + ({ ArrowLeft: -1, ArrowRight: 1 }[e.key] ?? 0)]; if (s && s !== d.stage) moveDeal(id, s, s in shown ? id2(at(s)[0]) : null); }
+  $(`[data-id="${id}"]`)?.focus(); });
+
+// Tooltips and navigation (#dashboard and #pipeline)
+const tip = $('#tip');
+document.addEventListener('pointermove', (e) => { const t = e.target.closest?.('[data-tip]'); tip.hidden = !t; if (t) { tip.textContent = t.dataset.tip; tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = e.clientY - 40 + 'px'; } });
+$('#nav').innerHTML = [['dash', 'Dashboard', 'dashboard'], ['org', 'Organizations'], ['con', 'Contacts'], ['deal', 'Deals'], ['pipe', 'Pipeline', 'pipeline']].map(([i, t, h]) => h ? `<a href="#${h}">${icon(i)}${t}</a>` : `<a aria-disabled="true" title="Not in this mockup">${icon(i)}${t}</a>`).join('');
+function show() {
+  const v = location.hash === '#pipeline' ? 'pipeline' : 'dashboard';
+  for (const m of ['dashboard', 'pipeline']) $('#' + m).hidden = m !== v;
+  document.querySelectorAll('#nav a').forEach((a) => a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (v === 'dashboard') charts(); else drawBoard();
+  scrollTo(0, 0);
+}
+$('#dash').innerHTML = dash();
+addEventListener('hashchange', show); addEventListener('resize', () => $('#dashboard').hidden || charts());
+document.fonts.ready.then(show); show();
+</script>
+</body>
+</html>
