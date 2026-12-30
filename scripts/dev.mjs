@@ -28,7 +28,7 @@ async function answers(url) {
   }
 }
 
-const apiPort = await freePort(8000)
+const apiPort = await freePort(8100)
 const webPort = await freePort(5173)
 const env = { ACCOUNTABLE_API_PORT: String(apiPort), ACCOUNTABLE_WEB_PORT: String(webPort) }
 

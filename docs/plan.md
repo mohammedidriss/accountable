@@ -4,11 +4,11 @@ How we build what `docs/spec.md` describes. Numbers like R5.3 are requirements i
 
 **The dashboard and pipeline follow design C, "Working day"** (`docs/mockups/c-working-day.html`), described in section 3.6 of the spec. Designs A and B stay in `docs/mockups/` for reference only.
 
-**Phase 1 is done.** Phase 2 is next.
+**All eight phases are built.** What is left for a person to check is in `docs/STATUS.md`.
 
 ## Files that change
 
-"Done" means phase 1 finished it. "Started" means phase 1 created it and later phases add to it. Everything else is still to be written.
+"Started" and "Done" say what phase 1 left for the later phases. All of it is now written.
 
 ### Repo root and docs
 
@@ -35,10 +35,12 @@ How we build what `docs/spec.md` describes. Numbers like R5.3 are requirements i
 | `services/organizations.py`, `contacts.py`, `activities.py` | Create, edit, delete, delete counts and timelines |
 | `services/deals.py` | Stage changes, probability, close dates, positions and moves |
 | `services/dashboard.py` | The four figures, monthly series, funnel, follow-ups and recent activity |
-| `services/importing.py` | Reading a CSV, planning each row, the fingerprint and saving |
+| `rules.py` | Stage probabilities, late deals and expected revenue |
+| `services/csv_files.py` | Reading a CSV, with its amounts and dates, and writing the skipped rows |
+| `services/importing.py` | Planning each row, the fingerprint and saving |
 | `routers/` | `organizations.py`, `contacts.py`, `deals.py`, `activities.py`, `dashboard.py`, `imports.py` |
 | `backup.py` | Dated copies of the database |
-| `seed.py` | Sample data, and the seed and clear commands |
+| `sample_data.py`, `seed.py` | The sample data, and the seed and clear commands |
 
 Tests go in `backend/tests/`, listed under Proof.
 
@@ -77,7 +79,7 @@ This differs from the build order in the spec in one way: sample data and backup
 
 **Done when** a fresh clone runs with `npm install` and `npm run dev`, all five sections open with no console errors, and `npm test` runs one small test in each runner.
 
-### Phase 2: Data and rules
+### Phase 2: Data and rules (done)
 
 1. Tables, repositories, and the services and API for the four kinds of record.
 2. Deal rules: probability, close dates, positions, moves and stage-change entries.
@@ -87,7 +89,7 @@ This differs from the build order in the spec in one way: sample data and backup
 
 **Done when** every rule in section 3.3 has a passing test, a new database fills itself, a cleared one stays empty after a restart, and a backup can be put back.
 
-### Phase 3: Lists and forms
+### Phase 3: Lists and forms (done)
 
 1. The shared table, dialog, record picker and delete confirmation, built with Organizations first.
 2. Contacts, with the status filter.
@@ -95,7 +97,7 @@ This differs from the build order in the spec in one way: sample data and backup
 
 **Done when** all three can be added, searched, sorted, edited and deleted in the browser, and an empty database looks right on each. The import buttons come in phase 7.
 
-### Phase 4: Record pages and activity
+### Phase 4: Record pages and activity (done)
 
 1. The page for each kind of record, with its linked records.
 2. Timelines, including the combined one for organizations.
@@ -103,7 +105,7 @@ This differs from the build order in the spec in one way: sample data and backup
 
 **Done when** criteria 3 and 5 pass, apart from the dashboard part of 5.
 
-### Phase 5: Pipeline
+### Phase 5: Pipeline (done)
 
 1. Try the drag-and-drop library first with the real card count, including the shortened Won column.
 2. Columns, cards, totals, the share bar, and adding a deal in a column.
@@ -112,7 +114,7 @@ This differs from the build order in the spec in one way: sample data and backup
 
 **Done when** criterion 4 passes, dragging feels smooth with 100 cards, and the screen has been compared side by side with design C.
 
-### Phase 6: Dashboard
+### Phase 6: Dashboard (done)
 
 1. The dashboard endpoint, tested against known figures.
 2. Follow-ups grouped by week and ticked off in place, recent activity, the four figures, charts and funnel, laid out as in design C.
@@ -120,7 +122,7 @@ This differs from the build order in the spec in one way: sample data and backup
 
 **Done when** criteria 5 and 6 pass, and the screen has been compared side by side with design C.
 
-### Phase 7: Import
+### Phase 7: Import (done)
 
 1. Reading files and planning rows, with no screen.
 2. The preview, save and template endpoints, with the backup before saving.
@@ -128,7 +130,7 @@ This differs from the build order in the spec in one way: sample data and backup
 
 **Done when** criterion 10 passes for all three files.
 
-### Phase 8: Final checks
+### Phase 8: Final checks (done)
 
 1. Fill any gaps in the end-to-end tests and run the whole suite from a fresh clone.
 2. Review every screen at 1440 by 900 and 1280 by 720 against the brand, and check contrast.
@@ -161,7 +163,7 @@ Most serious first.
 
 ## Proof
 
-`npm test` runs all three sets and fails if any test fails. Tests use a temporary database and the fixed date 29 December 2026. `test_health.py`, `layout.test.tsx` and `start.spec.ts` exist and pass. The rest are written in the phase that builds what they cover.
+`npm test` runs all three sets and fails if any test fails. Tests use a temporary database and the fixed date 29 December 2026. Each was written in the phase that builds what it covers.
 
 ### Backend unit tests: `backend/tests/`
 

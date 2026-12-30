@@ -1,21 +1,52 @@
-Phase 1 of `docs/plan.md` is done: the app starts, and its five sections open but are empty. There is no data yet.
+The MVP is built: all eight phases of `docs/plan.md`. The dashboard, organizations, contacts, deals, pipeline, activities and CSV import all work.
 
-## Running it
+## Setting up
 
 You need Node.js 24 or later, [uv](https://docs.astral.sh/uv/getting-started/installation/) and, for the tests, Google Chrome.
 
-1. `npm install` (needs internet, the first time only)
-2. `npm run dev`, then open the address it prints, usually http://localhost:5173
+`npm install` (needs internet, the first time only)
 
-Press Ctrl+C to stop it. If another program is using a port, Accountable picks a free one, so go by the printed address.
+## Running it
 
-`npm test` runs every test. It can run while the app is open.
+`npm run dev`, then open the address it prints, usually http://localhost:5173
 
-## Done
+Press Ctrl+C to stop it. If another program is using a port, Accountable picks a free one, so go by the printed address. The first start fills the app with sample data.
 
-- Planning: `docs/intent.md`, `docs/spec.md`, `docs/plan.md`, and `docs/mockups/`. We're building design C, `c-working-day.html`
-- Phase 1: the frontend, the backend, the start command, the brand's colors and offline fonts, the sidebar, and the three test runners
+## Your data
 
-`npm run seed` and `npm run clear` come in phase 2. Only tried on a Mac so far, not on Windows or Linux.
+Everything is in `data/accountable.db`. Git ignores the `data` folder.
 
-Next: phase 2, data and rules.
+| To do this | Run |
+| --- | --- |
+| Erase everything and bring back the sample data | `npm run seed` |
+| Erase everything and start empty | `npm run clear` |
+
+Both ask first, and save a backup in `data/backups` before erasing. They work while the app is open: refresh the page to see the change. Add `-- --yes` to skip the question. An import saves a backup too.
+
+To put a backup back:
+
+1. Stop the app with Ctrl+C.
+2. In the `data` folder, delete `accountable.db`, and `accountable.db-wal` and `accountable.db-shm` if they are there.
+3. Copy the backup you want from `data/backups` into `data`, and rename the copy `accountable.db`.
+4. Start the app with `npm run dev`.
+
+This replaces what is there now. To keep that as well, run `npm run seed` first, which backs it up.
+
+## Importing
+
+Organizations, Contacts and Deals each have an Import button, with a CSV template to download. Import contacts before deals, because a deal's main contact has to be in the app already. You see what every row will do before anything is saved.
+
+## Testing
+
+`npm test` runs every test and takes about two minutes. It can run while the app is open, and uses its own database. To run one set: `npm run test:frontend`, `npm run test:backend` or `npm run test:e2e`.
+
+The browser tests save a picture of every screen in `test-results/screens`.
+
+## Reviewing
+
+Every change is reviewed against `docs/REVIEW.md` before it merges. The MVP has not been reviewed yet.
+
+## Still to check
+
+- **By a person**: use the app as a salesperson would, with the browser console open, and judge the look against the brand (success criteria 7 to 9 in `docs/intent.md`). The tests cover every action, but not whether it feels right.
+- **Windows and Linux**: only tried on a Mac so far.

@@ -19,6 +19,8 @@ const env = {
 export default defineConfig({
   testDir: 'e2e',
   retries: 0,
+  // The tests share one database, so they take turns.
+  workers: 1,
   reporter: 'list',
   use: {
     baseURL: `http://localhost:${webPort}`,

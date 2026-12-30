@@ -1,18 +1,12 @@
-import { render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
-import { expect, test } from 'vitest'
+import { screen, within } from '@testing-library/react'
+import { beforeEach, expect, test } from 'vitest'
 import { App } from '../src/App'
+import { mockApi, renderApp } from './helpers'
 
-function open(path: string) {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
-  )
-}
+beforeEach(() => void mockApi({ 'GET /deals': [] }))
 
 test('the sidebar lists the five sections in order and marks the open one', () => {
-  open('/deals')
+  renderApp(<App />, '/deals')
 
   const links = within(screen.getByRole('navigation', { name: 'Sections' })).getAllByRole('link')
 
@@ -27,7 +21,7 @@ test('the sidebar lists the five sections in order and marks the open one', () =
 })
 
 test('an unknown address shows a page with a way back', () => {
-  open('/nowhere')
+  renderApp(<App />, '/nowhere')
 
   expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Go to the dashboard' })).toHaveAttribute('href', '/')

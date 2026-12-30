@@ -158,10 +158,10 @@ Layers in the backend are routers, then services, then repositories. Routers onl
 | Routing | React Router |
 | Server data and caching | TanStack Query |
 | Tables | TanStack Table (sorting, filtering) |
-| Charts | Recharts (line, bar and funnel) |
+| Charts | Recharts for the line and bar charts. The funnel is five plain bars |
 | Drag and drop | `@hello-pangea/dnd` |
 | Forms and validation | React Hook Form with Zod |
-| Dialogs, selects, menus | Radix UI primitives |
+| Dialogs, selects, menus | Radix UI primitives, with `cmdk` for the searchable pickers |
 | Icons | lucide-react |
 | Styling | Tailwind CSS with brand tokens |
 | Backend validation | Pydantic (comes with FastAPI) |
@@ -170,7 +170,7 @@ Layers in the backend are routers, then services, then repositories. Routers onl
 
 ### Runtime
 
-- `npm run dev` starts uvicorn on port 8000 and Vite on port 5173 together. Vite proxies `/api` to the backend, so the browser talks to one origin. The terminal prints the address to open: `http://localhost:5173`. If another program is using either port, the next free one from 8010 or 5183 is used instead, and the printed address is the right one.
+- `npm run dev` starts uvicorn on port 8100 and Vite on port 5173 together. Vite proxies `/api` to the backend, so the browser talks to one origin. The terminal prints the address to open: `http://localhost:5173`. If another program is using either port, the next free one from 8110 or 5183 is used instead, and the printed address is the right one.
 - The database is `data/accountable.db`. The `ACCOUNTABLE_DB` environment variable overrides the path. SQLite runs in WAL mode with foreign keys on.
 - On startup the backend creates the tables if they don't exist, and seeds if the database is new (section 3.2).
 - Tests use their own database file and ports (backend 8001, frontend 5174) and a fixed date through `ACCOUNTABLE_TODAY`, so they never touch `data/accountable.db`.
@@ -242,12 +242,12 @@ All paths start with `/api` and return JSON. List endpoints return every record,
 | `GET /dashboard` | Every figure, chart series, follow-up and recent entry for the dashboard |
 | `GET /health` | For the test runner to know the app is up |
 
-`GET /dashboard` returns: the four figures, `revenue_by_month` and `deals_won_by_month` (12 entries each, zero-filled), `funnel` (stage, value, deal count, expected revenue), `follow_ups` (not done, sorted as in R8.5, each with its overdue flag), and `recent_activity` (10 entries).
+`GET /dashboard` returns: the figures (`won_this_month`, `open_value`, `open_deal_count`, `expected_revenue`, `late_deal_count`, `overdue_follow_up_count`), `won_by_month` (12 entries with revenue and deal count, zero-filled), `funnel` (for each stage: deal count, value, expected revenue, and `value_reached`, the value at that stage or further on), `follow_ups` (not done, sorted as in R8.5), and `recent_activity` (10 entries).
 
 ### 3.5 Frontend behavior
 
 - **Data**: each list is loaded once with TanStack Query and shared by all screens, so moving between sections is instant. After any change the relevant queries are invalidated and refetched. The dashboard query is invalidated after every change to deals or activities.
-- **Pipeline drag**: on drop, the deals list in the cache is updated at once (new stage, probability, close date and order), so the column totals recompute from the cache at once. The move request then goes to the server. On failure the cache is restored and an error shows (R6.6). On success the response replaces the cached deal.
+- **Pipeline drag**: on drop, the board shows the move at once (new stage, probability, close date and order) on top of the saved deals, so every total changes with it. The move requests go to the server one at a time, in order. If one fails, that move is dropped and an error shows (R6.6). On success the response replaces the cached deal.
 - **Forms**: dialogs with the fields in the order in R3 to R7. The first field is focused, Enter submits, Escape closes. A required field is marked, and errors show under the field.
 - **Organization and contact pickers** in the deal and contact forms are searchable selects, with a "None" choice.
 - **Tables**: a shared `DataTable` component, so search, sorting, row actions and empty states behave the same in all three. Row actions are icon buttons with labels for screen readers.

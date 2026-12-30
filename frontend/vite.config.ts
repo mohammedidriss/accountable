@@ -2,12 +2,12 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
-const apiPort = process.env.ACCOUNTABLE_API_PORT ?? '8000'
+const apiPort = process.env.ACCOUNTABLE_API_PORT ?? '8100'
 const webPort = Number(process.env.ACCOUNTABLE_WEB_PORT ?? 5173)
 
 export default defineConfig(({ mode }) => ({
   // The end-to-end tests keep their own cache, so they can run while the app is open.
-  cacheDir: mode === 'e2e' ? 'node_modules/.vite-e2e' : undefined,
+  cacheDir: mode.startsWith('e2e') ? `node_modules/.vite-${mode}` : undefined,
   plugins: [react(), tailwindcss()],
   server: {
     host: '127.0.0.1',

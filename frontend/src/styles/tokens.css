@@ -18,6 +18,11 @@
   --color-muted: #4a6a77;
   --color-lost: #8fa5ad;
   --color-lost-pale: #dce4e7;
+  --color-sea-green-pale: #d3f6ec;
+  --color-cerulean-pale: #d9ecf4;
+  --color-marigold-pale: #ffe9bf;
+  --color-raspberry-pale: #fdeef2;
+  --color-line: #e3eaec;
 
   --font-sans: 'Instrument Sans', system-ui, sans-serif;
   --font-serif: 'Instrument Serif', serif;
@@ -25,6 +30,10 @@
 
   --radius-panel: 16px;
   --radius-card: 12px;
+
+  --shadow-soft: 0 1px 3px rgb(7 59 76 / 0.16);
+  --shadow-lift: 0 4px 14px rgb(7 59 76 / 0.16);
+  --shadow-dialog: 0 24px 60px rgb(7 59 76 / 0.3);
 }
 
 @layer base {
@@ -35,8 +44,32 @@
     line-height: 1.45;
   }
 
+  button:not(:disabled),
+  label:has(input[type='checkbox']) {
+    cursor: pointer;
+  }
+
   :focus-visible {
     outline: 3px solid var(--color-cerulean);
     outline-offset: 2px;
+  }
+}
+
+@utility figure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+@utility field {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-card);
+  background: var(--color-page);
+
+  &:focus-visible {
+    outline-offset: 0;
   }
 }

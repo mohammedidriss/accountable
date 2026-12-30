@@ -12,6 +12,8 @@
   "scripts": {
     "postinstall": "node scripts/setup.mjs",
     "dev": "node scripts/dev.mjs",
+    "seed": "uv run --directory backend python -m app.seed seed",
+    "clear": "uv run --directory backend python -m app.seed clear",
     "test": "npm run test:frontend && npm run test:backend && npm run test:e2e",
     "test:frontend": "npm test --workspace frontend",
     "test:backend": "uv run pytest",
