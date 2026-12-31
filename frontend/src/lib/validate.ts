@@ -59,3 +59,11 @@ export function line(what: string) {
 export function notes(what: string) {
   return text(what, MAX_NOTES);
 }
+
+/** A picker's value: required, unless a delete left the link blank. */
+export function link(blankAllowed: boolean, message: string) {
+  return z
+    .number()
+    .nullable()
+    .refine((id) => id !== null || blankAllowed, message);
+}

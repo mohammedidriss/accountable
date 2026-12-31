@@ -17,11 +17,13 @@ function code(folder: string) {
   return filesIn(path.join(SOURCE, folder)).filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file));
 }
 
-describe("the plan's layout rules", () => {
-  it.each(["components", "lib"])("%s holds only what any area could use", (folder) => {
-    for (const file of code(folder)) {
-      expect(readFileSync(file, "utf8"), file).not.toMatch(/from "[^"]*\/crm\//);
-    }
+describe("the layout rules", () => {
+  it("only the app and the test helpers import crm, so no other area, component or lib file needs it", () => {
+    const importers = code(".")
+      .map((file) => ({ name: path.relative(SOURCE, file), text: readFileSync(file, "utf8") }))
+      .filter(({ name, text }) => !name.startsWith(`crm${path.sep}`) && /["'][^"'\n]*\/crm\//.test(text))
+      .map(({ name }) => name);
+    expect(importers.sort()).toEqual(["App.tsx", "test-utils.tsx"]);
   });
 });
 

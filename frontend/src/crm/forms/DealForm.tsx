@@ -8,7 +8,9 @@ import { Field } from "../../components/Field";
 import { FormDialog } from "../../components/FormDialog";
 import { RecordPicker, type PickerOption } from "../../components/RecordPicker";
 import { todayIso } from "../../lib/dates";
-import { line } from "../../lib/validate";
+import { showSaveError } from "../../lib/serverErrors";
+import { useCloseIfUnreadable } from "../../lib/useCloseIfUnreadable";
+import { line, link } from "../../lib/validate";
 import { STAGES, STAGE_NAMES, isOpen } from "../deals";
 import {
   useContacts,
@@ -23,9 +25,6 @@ import {
 } from "../queries";
 import { ContactForm } from "./ContactForm";
 import { OrganizationForm } from "./OrganizationForm";
-import { link } from "./links";
-import { showSaveError } from "./server-errors";
-import { useCloseIfUnreadable } from "./useCloseIfUnreadable";
 
 const VALUE_MESSAGE = "Enter a whole number of dollars, zero or more";
 const MAX_VALUE = 1_000_000_000_000;

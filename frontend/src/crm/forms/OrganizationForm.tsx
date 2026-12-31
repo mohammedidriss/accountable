@@ -5,9 +5,9 @@ import { z } from "zod";
 
 import { Field } from "../../components/Field";
 import { FormDialog } from "../../components/FormDialog";
+import { showSaveError } from "../../lib/serverErrors";
 import { WEBSITE_MESSAGE, isWebsite, line, notes } from "../../lib/validate";
 import { useSaveOrganization, type Organization, type OrganizationDetail } from "../queries";
-import { showSaveError } from "./server-errors";
 
 const schema = z.object({
   name: line("name").min(1, "Enter a name"),

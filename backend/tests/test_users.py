@@ -1,6 +1,6 @@
 import pytest
 from accountable import db, users
-from accountable.crm.sample_data import TEAMMATES
+from accountable.teammates import TEAMMATES
 from sqlalchemy import select
 
 ROBIN = "robin@accountable.example"

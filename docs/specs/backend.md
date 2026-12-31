@@ -27,6 +27,8 @@ Organizations, contacts, deals and activities each also have:
 | created_by | foreign key to users | who added it. Blank only on records from before sign-in (U12) |
 | updated_by | foreign key to users | who last changed it, following U10. The same as `created_by` until someone changes it |
 
+A table gets these two and its two times from `who.columns()`, so any later area's records keep them the same way.
+
 Stage changes also have `created_by`, for who moved the deal (U11).
 
 **organizations**
@@ -112,7 +114,7 @@ The function takes today's date and the person making the change as arguments, s
 
 Adding a deal at Won uses step 4 and writes no `stage_changes` row. Moving a card renumbers the target column in the same transaction. With a few hundred rows at most, this is simple and quick enough, and no fractional position scheme is needed. Renumbering leaves the other cards' `updated_at` and `updated_by` alone.
 
-Every add and save sets `created_by` and `updated_by` from the token, never from the request.
+Every add and save sets `created_by` and `updated_by` from the token, never from the request, through `who.py`.
 
 Every write takes one lock in `db.py`, because FastAPI runs requests on separate threads and renumbering reads a column before writing it, so two quick moves could otherwise undo each other. Teammates' moves on the shared app go through the same lock. It lives in the process, so the shared app runs as one process (W6).
 

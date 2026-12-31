@@ -97,7 +97,7 @@ Every test runs as the local copy, on SQLite. The checks never read `.env`, and 
 | Which copy runs | C8 to C10 | `backend/tests/test_settings.py`, `scripts/setup.test.mjs`, `scripts/start.test.mjs` |
 | The shared app | U2, U3, W1 to W9, C10 | By hand, below |
 | When things go wrong | N4, N6, F10, F11, D1, P4 | `e2e/failures.spec.ts`, `frontend/src/crm/forms/forms.test.tsx`, `frontend/src/crm/queries.test.tsx` |
-| Layout rules | Layout rules | `backend/tests/test_layout.py`, `frontend/src/layout.test.ts` |
+| Layout rules, such as no other area importing `crm/` | [Layout rules](architecture.md#layout-rules) | `backend/tests/test_layout.py`, `frontend/src/layout.test.ts` |
 
 **By hand:** tests can't settle everything. The app is also used in Chrome at 1440 by 900 and 1280 by 720 the way a salesperson would, including with an emptied database, after a restart and with the network off, and each screen is compared with the design reference, in light mode and dark mode. The project owner checks that someone with no instructions can answer the five questions from the dashboard (H9), and has the final say, including on how it looks. Passing tests is necessary, but it isn't enough.
 

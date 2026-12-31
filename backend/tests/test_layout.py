@@ -1,24 +1,40 @@
-"""The plan's layout rules, checked so they can't slip unnoticed."""
+"""The layout rules, checked so they can't slip unnoticed."""
 
+import ast
 import re
 from pathlib import Path
 
 PACKAGE = Path(__file__).resolve().parents[1] / "accountable"
-MAY_NAME_CRM = {"main.py", "cli.py", "migrations/env.py"}
+IMPORTS_CRM = {"main.py", "cli.py", "migrations/env.py"}
 
 
 def sources() -> list[Path]:
     return [path for path in PACKAGE.rglob("*.py") if "__pycache__" not in path.parts]
 
 
-def test_only_main_cli_and_the_migrations_name_crm():
+def imported(path: Path) -> set[str]:
+    """Everything a file imports, by its full name, with relative imports spelled out."""
+    package = ["accountable", *path.relative_to(PACKAGE).parent.parts]
+    names = set()
+    for node in ast.walk(ast.parse(path.read_text())):
+        if isinstance(node, ast.Import):
+            names |= {alias.name for alias in node.names}
+        elif isinstance(node, ast.ImportFrom):
+            above = package[: len(package) - node.level + 1] if node.level else []
+            module = ".".join([*above, *([node.module] if node.module else [])])
+            names |= {f"{module}.{alias.name}" for alias in node.names}
+    return names
+
+
+def test_only_main_cli_and_the_migrations_import_crm():
+    """So no other area needs it, and nothing an area shares does."""
     found = {
         path.relative_to(PACKAGE).as_posix()
         for path in sources()
-        if "crm" not in path.relative_to(PACKAGE).parts[:1]
-        and re.search(r"accountable\.crm|import crm", path.read_text())
+        if path.relative_to(PACKAGE).parts[0] != "crm"
+        and any(f"{name}.".startswith("accountable.crm.") for name in imported(path))
     }
-    assert found <= MAY_NAME_CRM
+    assert found == IMPORTS_CRM
 
 
 def test_db_never_imports_crm():

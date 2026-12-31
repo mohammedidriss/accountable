@@ -74,15 +74,19 @@ backend/accountable/
   db.py                           engine for SQLite or Postgres, metadata, foreign keys, write lock, migrations on start
   auth.py                         the token check, the signed-in person and GET /me, and the local copy's sign-in routes
   users.py                        the users table, names and initials
+  teammates.py                    the made-up teammates, whom every area's sample records are put down to
+  who.py                          who added and last changed a record, for any area: the columns, the values a save writes,
+                                  and the names in replies (U10)
+  validation.py                   the checks on what's sent, their messages, and the field types and request parameters
+                                  every area shares
   cli.py                          seed and empty commands, for the local copy only
   migrations/                     Alembic, with batch mode on
   crm/
     tables.py                     SQLAlchemy Core tables
-    schemas.py                    Pydantic request and reply models
+    schemas.py                    Pydantic request and reply models, and the checks and messages for the CRM's own fields
     rules.py                      stage-change rules, usual probabilities, expected revenue
     timeline.py                   merged timelines and last-activity queries
-    who.py                        who added and last changed: the values a save writes, and the names in replies (U10)
-    sample_data.py                sample records and the made-up teammates, dated from a given day
+    sample_data.py                sample records, dated from a given day
     routers/                      meta, organizations, contacts, deals, activities, dashboard, search
 backend/tests/
 frontend/index.html               the page, with a short script that applies the saved theme before anything draws
@@ -90,8 +94,13 @@ frontend/src/
   main.tsx, App.tsx, styles.css   styles.css holds every color, as light and dark tokens
   test-utils.tsx, test-setup.ts   the unit tests' helpers, and test-supabase.ts, which stands in for Supabase's client
   lib/                            fetch client, session, query defaults, money and date formatting, useToday, validation,
-                                  the saved theme
-  components/                     Shell, SignIn, UserMenu, DataTable, RecordPicker, ConfirmDelete, LoadFailed, Chip and others
+                                  the saved theme, and for any area's records:
+    records.ts                    saving and deleting them, and the counts for a delete dialog
+    authorship.ts                 the types for who added and last changed a record
+    serverErrors.ts               shows a save's errors beside its fields
+    useCloseIfUnreadable.ts       closes a form that can't read what it needs
+  components/                     Shell, SignIn, UserMenu, DataTable, RecordLayout, RecordPicker, ConfirmDelete, LoadFailed,
+                                  Chip and others
   crm/
     queries.ts, deals.ts, Timeline.tsx, Search.tsx and others
     forms/                        organization, contact, deal and activity forms
@@ -108,11 +117,12 @@ data/                             the local copy's database and what it needs to
 
 Accountable will grow from a sales CRM into a Business OS, including ERP, so the layout leaves room for the next business area and adds nothing else. `backend/tests/test_layout.py` and `frontend/src/layout.test.ts` enforce the rules a test can check.
 
-- **`crm/` holds everything specific to the sales CRM, on both sides.** A later business area gets a folder beside it with its own tables, routers and pages.
-- **The top level holds only what every area needs.** Signing in and people are needed by every area, so `auth.py` and `users.py` sit there. `crm/` can import `db.py`, `auth.py` and `users.py`, but they never import `crm/`, so `main.py` passes `db.py` the function that fills a new database. Only `main.py`, `cli.py` and the migrations name `crm/`.
+- **`crm/` holds everything specific to the sales CRM, on both sides.** A later business area gets a folder beside it with its own tables, routers and pages, and never imports `crm/`.
+- **The top level holds only what any area needs.** In the backend that's the database, signing in, people, who added and last changed a record, and the checks on what's sent. An area can import `db.py`, `auth.py`, `users.py`, `teammates.py`, `who.py` and `validation.py`, but they never import an area, so `main.py` passes `db.py` the function that fills a new database. Only `main.py`, `cli.py` and the migrations import `crm/`.
+- **An area's own fields stay in its own `schemas.py`,** built from the types in `validation.py`, with a `FIELD_MESSAGES` of their messages. `main.py` puts every area's messages together, and they're found by the field's name alone, so two areas can't have different ones for the same name. A check that raises its own `ValueError` isn't affected.
 - **One database setup.** All tables share one `metadata` and one migration history, and anything specific to SQLite or Postgres stays in `db.py` and the migrations. There's no raw SQL, check constraints included, apart from turning on row-level security in the migrations, which SQLAlchemy can't say.
 - **A router file holds its routes and their queries.** The dashboard's figures and funnel live in its router, and search lives in its own. A module outside `routers/` exists only because several files use it.
-- **`components/` and `lib/` hold only what any area could use.** Anything that knows about deals or contacts goes in `crm/`. The search box knows about records, so it's in `crm/`, and `App.tsx` hands it to the shell.
+- **`components/` and `lib/` hold only what any area could use.** Anything that knows about deals or contacts goes in `crm/`. The search box knows about records, so it's in `crm/`, and `App.tsx` hands it to the shell. Outside `crm/`, only `App.tsx`, the unit tests' helpers in `test-utils.tsx` and the tests themselves import it.
 - **Only `lib/api.ts` talks to the backend,** so every reply gets the same error handling, **and only `lib/session.ts` talks to Supabase.**
 - **No extra layers.** No service or repository classes, base classes, generic routers that build routes for each record, or a folder per record type. Split a file when it's become hard to work in, not before.
 - **Tests stay flat for now.** Nothing imports them, so moving them later costs nothing.

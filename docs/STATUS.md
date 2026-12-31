@@ -167,6 +167,15 @@ The walk on Supabase so far, with `npm start` on this computer:
 - **Nothing secret in the page:** `frontend/dist` holds the Supabase URL and the publishable key, and no database host or address. `gitleaks dir` finds nothing with `frontend/dist` in place (plan risk 9). The local signing key was tested separately and isn't flagged either.
 - **Slow from London:** every screen took about 5 seconds the first time, and a rename felt slow. The cause: each API call made 8 to 16 round trips to the database, one after another. The sign-in check took a connection of its own on every request just to read the `users` row, and every read paid for a BEGIN and a ROLLBACK. From London to us-east each round trip costs about 80 to 150ms. Inside Postgres, every query took under half a millisecond. The sign-in check now remembers each person in the process, and reads on Postgres skip the transaction. Render runs beside the database, where a round trip is 1 to 2ms. The region in `render.yaml` had been `frankfurt`, which would have made every query on Render cross the Atlantic too.
 
+## Shared code out of crm
+
+Done on the `prepare` branch, before the business areas beside the CRM, such as products, settings and invoices. The code any area would need moved out of `crm/` to the top level of the backend and the frontend, so a new area never imports `crm/`. The app does nothing differently: its API description, tables and field messages are identical to those before the move.
+
+- **Backend:** `who.py` moved up, and now also has the columns for a table's times and people, and the reply model for them. `validation.py` is new, from `crm/schemas.py`: the checks on what's sent, `FieldError`, and the field types and request parameters any area can use. The CRM's own fields and messages stayed. `teammates.py` is new, from `crm/sample_data.py`, because every area's sample records are put down to someone.
+- **Frontend:** `lib/` gained `serverErrors.ts`, `useCloseIfUnreadable.ts`, `authorship.ts` and `records.ts`, and `validate.ts` gained the check on a picker's link. `RecordLayout.tsx` moved to `components/`.
+- **Layout tests:** they now cover every file outside `crm/`, a new area's included, where the frontend's only looked in `components/` and `lib/`. The backend's reads the imports themselves, so `from accountable import db, crm` and relative imports no longer slip past. Both were shown to fail on a made-up `products/` folder that imports `crm/`.
+- **Left in `crm/`:** search, the dashboard, its charts and the timeline, because each is about organizations, contacts and deals.
+
 ## Build progress
 
 - **Phase 1, a shell that runs:** done.

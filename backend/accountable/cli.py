@@ -20,6 +20,7 @@ from sqlalchemy import Connection, delete, func, select
 from accountable import db
 from accountable.crm import sample_data
 from accountable.crm.tables import activities, contacts, deals, organizations, stage_changes
+from accountable.teammates import add_missing_teammates
 
 
 def fill_sample(conn: Connection) -> None:
@@ -73,7 +74,7 @@ def main(arguments: list[str] | None = None) -> int:
         return 2
 
     # An empty database still has the made-up teammates, so there's someone to sign in as.
-    built = db.prepare_database(fill_sample if seeding else sample_data.add_missing_teammates)
+    built = db.prepare_database(fill_sample if seeding else add_missing_teammates)
     if built:
         print("Sample data added." if seeding else "Database emptied.")
         return 0

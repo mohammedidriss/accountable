@@ -4,8 +4,8 @@ from datetime import timedelta
 
 import pytest
 from accountable import db, users
-from accountable.crm.sample_data import TEAMMATES
 from accountable.crm.tables import activities, contacts, deals, organizations
+from accountable.teammates import TEAMMATES
 from conftest import NOW, TODAY, insert_row
 from sqlalchemy import select
 
